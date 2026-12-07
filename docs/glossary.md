@@ -15,7 +15,7 @@ Chaque terme métier a un seul nom dans le code et un seul sens dans tout le pro
 | Escalade | `Action.ESCALATE` | Ticket confié en priorité à un agent, sans brouillon |
 | Validation | `Review` | Décision d'un agent sur un brouillon, validé ou refusé ; entité du `Ticket` |
 | Réponse | `Reply` | Brouillon rédigé par `reply` pour un ticket ; `ticketing` l'approuve puis l'envoie |
-| Texte masqué | `subject_redacted`, `body_redacted` | Sujet et corps dont les données personnelles sont remplacées par des marqueurs ; seul texte qui circule entre contextes |
+| Texte masqué | `RedactedMessage`, `subject_redacted`, `body_redacted` | Sujet et corps dont les données personnelles sont remplacées par des marqueurs ; seul texte qui circule entre contextes. Pseudonymisé au sens du RGPD, pas anonymisé : `ticketing` garde la correspondance entre marqueurs et valeurs, et le masquage peut laisser passer une donnée. Il reste une donnée personnelle, soumise à la rétention et à l'effacement |
 | Échéance | `status_deadline_at` | Date limite pour quitter un état non final ; dépassée, elle escalade le ticket |
 | Incident | `Incident` | Regroupement de tickets similaires sur une fenêtre de temps ; chaque ticket du groupe y est rattaché |
 | Niveau de cascade | `CascadeLevel` | Rang du fournisseur qui a répondu, de 0 à 3 |

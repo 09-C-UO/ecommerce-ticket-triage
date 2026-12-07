@@ -18,6 +18,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - Docker Compose (`deploy/compose/compose.yaml`) : Postgres 16 avec pgvector et RabbitMQ 4 avec l'interface de gestion, images épinglées par digest, ports limités à `127.0.0.1`.
 - ADR 0019 : un rôle et un schéma Postgres par contexte, créés hors d'Alembic.
 - Contrôle de la documentation par markdownlint et lychee dans `make lint`.
+- Agrégat `Ticket` du contexte `ticketing` : réception d'un ticket et événement de domaine `TicketReceived`.
 
 ### Changed
 

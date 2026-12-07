@@ -55,7 +55,11 @@ select = [
     "ARG",      # no unused parameter
     "ERA",      # no commented-out code
     "ASYNC",    # no blocking call inside async code
+    "TID252",   # no relative import: every import says where the name comes from
 ]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
 
 [tool.ruff.lint.mccabe]
 max-complexity = 8

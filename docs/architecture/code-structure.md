@@ -28,11 +28,13 @@ triage/
 │   │   ├── reply_events_v1.py
 │   │   ├── incident_events_v1.py
 │   │   └── model_gateway_api_v1.py   # questions, réponses, niveaux
-│   ├── shared_kernel/                # TenantId, TicketId : rien d'autre
+│   ├── shared_kernel/
+│   │   └── identifiers.py            # TenantId, TicketId : rien d'autre
 │   ├── ticketing/
 │   │   ├── domain/
 │   │   │   ├── ticket.py             # agrégat Ticket et son cycle de vie
 │   │   │   ├── review.py             # entité Review, validation d'un brouillon
+│   │   │   ├── submission.py         # value objects de ce que le client a soumis
 │   │   │   ├── ticket_status.py
 │   │   │   ├── events.py             # événements de domaine
 │   │   │   └── errors.py
@@ -120,24 +122,37 @@ ACID s'applique à l'intérieur d'un service, dans une transaction Postgres. Ent
 
 ```python
 class ReceiveTicket:
-    def __init__(self, unit_of_work: TicketingUnitOfWork, clock: Clock) -> None:
+    def __init__(
+        self,
+        unit_of_work: TicketingUnitOfWork,
+        redactor: PersonalDataRedactor,
+        id_generator: IdGenerator,
+        clock: Clock,
+    ) -> None:
         self._unit_of_work = unit_of_work
+        self._redactor = redactor
+        self._id_generator = id_generator
         self._clock = clock
 
-    async def __call__(self, request: TicketSubmission) -> TicketId:
+    async def __call__(self, submission: Submission) -> TicketId:
         async with self._unit_of_work as unit_of_work:
             already_received_ticket = await unit_of_work.tickets.find_by_idempotency_key(
-                request.tenant_id, request.idempotency_key
+                submission.tenant_id, submission.idempotency_key
             )
             if already_received_ticket is not None:
                 return already_received_ticket.id
 
-            ticket = Ticket.receive(request, received_at=self._clock.now())
+            ticket = Ticket.receive(
+                ticket_id=self._id_generator.new_ticket_id(),
+                submission=submission,
+                redacted_message=await self._redactor.redact(submission.original_message),
+                received_at=self._clock.now(),
+            )
             await unit_of_work.tickets.add(ticket)
             await unit_of_work.commit()
             return ticket.id
 ```
 
-Le cas d'usage ne connaît ni SQLAlchemy ni RabbitMQ. Au commit, le Unit of Work collecte les événements enregistrés par les agrégats modifiés et les écrit dans l'outbox, dans la même transaction. En test unitaire, il reçoit un `InMemoryTicketingUnitOfWork` ; en production, `bootstrap.py` lui donne `SqlAlchemyTicketingUnitOfWork`.
+Le cas d'usage reçoit `Submission`, un value object du domaine : `Ticket.receive` ne voit jamais un objet de la couche `application`, que le contrat de couches lui interdit d'importer. Le cas d'usage ne connaît ni SQLAlchemy ni RabbitMQ. Au commit, le Unit of Work collecte les événements enregistrés par les agrégats modifiés et les écrit dans l'outbox, dans la même transaction. En test unitaire, il reçoit un `InMemoryTicketingUnitOfWork` ; en production, `bootstrap.py` lui donne `SqlAlchemyTicketingUnitOfWork`.
 
 *Dernière revue : 2026-12-06*
