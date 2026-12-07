@@ -1,0 +1,82 @@
+# Principes d'écriture du code
+
+Le code doit se lire comme un livre : les noms racontent l'intention, les commentaires n'expliquent que le pourquoi, et chaque ligne absente est une ligne qui ne peut ni casser ni être attaquée. Ces règles priment sur la concision.
+
+## Le langage du domaine, mot pour mot
+
+- Les noms de classes, méthodes et variables reprennent le [langage commun](../glossary.md) : `Ticket.receive()`, `qualification.decide_with(policy)`, `reply.approve_by(agent)`.
+- Interdits : `process`, `handle`, `data`, `info`, `manager`, `helper`, `utils`, `misc`. Un nom vague cache une décision qui n'a pas été prise.
+- Aucune abréviation : `seconds_before_next_retry`, pas `delay` ; `already_received_ticket`, pas `t`.
+- Les booléens se lisent comme une question : `is_vip`, `has_exceeded_budget`, `can_be_sent_automatically`.
+
+## Des fonctions qui se lisent de haut en bas
+
+- Une fonction publique raconte l'histoire en appelant des étapes nommées ; chaque étape vit juste en dessous.
+- Un seul niveau d'abstraction par fonction : pas de requête SQL au milieu d'une règle métier.
+- Les invariants s'écrivent comme des phrases : `self._ensure_ticket_is_qualified()` plutôt qu'un `if` anonyme.
+
+## Les types comme documentation
+
+- Value objects plutôt que types primitifs : `TenantId`, `Probability`, `UsdAmount` au lieu de `str` et `float`.
+- `Enum` pour les états et les actions, jamais de chaînes magiques.
+- mypy en mode strict : un type manquant est une erreur de build.
+
+## Commentaires : le pourquoi, jamais le quoi
+
+- Un commentaire n'existe que pour une raison invisible dans le code : une contrainte externe, un compromis, un lien vers un ADR.
+- Docstrings uniquement sur les ports et les contrats publiés, là où un autre contexte dépend du texte.
+
+## Le meilleur code est celui qui n'existe pas
+
+- Aucun paramètre « au cas où » : chaque paramètre correspond à un besoin actuel et nommé.
+- Pas de booléen qui change le comportement d'une fonction (`force=True`, `dry_run=False`) : deux comportements, deux fonctions.
+- Pas de `**kwargs` transmis à l'aveugle, pas de valeurs par défaut qui cachent une décision.
+- Pas d'abstraction avant le deuxième usage réel. Seule exception : les ports, qui existent pour les tests et pour l'inversion de dépendance.
+- Pas de code mort, pas de fonctionnalité commentée : Git s'en souvient.
+
+## Moins de code, moins de surface d'attaque
+
+- Chaque dépendance, route HTTP, option de configuration et permission doit justifier son existence ; sinon elle est supprimée.
+- Refus par défaut : une route sans authentification explicite est une erreur.
+- Aucune option de configuration ne permet de désactiver un contrôle de sécurité.
+- La validation se fait une seule fois, à la frontière (schémas Pydantic dans `entrypoints`) ; le domaine fait ensuite confiance à ses types.
+- Échouer tôt et explicitement : exceptions de domaine nommées (`TicketHasAlreadyBeenAnswered`), jamais de `None` silencieux.
+
+## Exemple
+
+Avant : il faut lire tout le corps pour deviner ce qui se passe, et le paramètre `force` cache une décision.
+
+```python
+async def process(t, r, force=False, **kw):
+    # check ticket ok
+    if t.s == "R" and not force:
+        return None
+    t.r = r
+    t.s = "R"
+```
+
+Après : le code dit ce qu'il fait, et la règle métier se lit comme une phrase.
+
+```python
+class Ticket:
+    def record_response(self, response: SentResponse) -> None:
+        self._ensure_ticket_has_not_been_answered_yet()
+        self._final_response = response
+        self._status = TicketStatus.RESPONDED
+        self._record_event(TicketResponded(ticket_id=self.id, sent_at=response.sent_at))
+
+    def _ensure_ticket_has_not_been_answered_yet(self) -> None:
+        if self._status is TicketStatus.RESPONDED:
+            raise TicketHasAlreadyBeenAnswered(self.id)
+```
+
+## Contrôles automatiques
+
+| Outil | Règle |
+| --- | --- |
+| ruff | Complexité cyclomatique maximale de 8 (C901), 4 arguments maximum par fonction (PLR0913), règles de sécurité Bandit (S), pas de `print` |
+| mypy | Mode strict sur tout `src/triage` |
+| import-linter | Couches et indépendance des contextes (voir [arborescence et couches](code-structure.md)) |
+| Revue de code | Chaque nom lu à voix haute doit avoir un sens pour quelqu'un du support |
+
+*Dernière revue : 2026-12-06*

@@ -1,0 +1,19 @@
+# Décisions d'architecture (ADR)
+
+Chaque fichier de ce dossier capture une décision structurante, son contexte et les options écartées. Un ADR accepté ne se modifie plus : un changement de décision crée un nouvel ADR ([règles](0001-record-architecture-decisions.md), [modèle](template.md)).
+
+| N° | Décision | Statut | Date |
+| --- | --- | --- | --- |
+| [0001](0001-record-architecture-decisions.md) | Documenter les décisions d'architecture avec des ADR | Accepté | 2026-12-06 |
+| [0002](0002-e-commerce-domain.md) | Prendre le support e-commerce comme domaine métier fictif | Accepté | 2026-12-06 |
+| [0003](0003-rabbitmq-broker.md) | Utiliser RabbitMQ comme broker de messages | Accepté | 2026-12-06 |
+| [0004](0004-aio-pika-client.md) | Utiliser aio-pika comme client RabbitMQ | Accepté | 2026-12-06 |
+| [0005](0005-separate-outbox-relay.md) | Faire tourner le relais d'outbox dans un processus séparé | Accepté | 2026-12-06 |
+| [0006](0006-yaml-rules-with-simpleeval.md) | Écrire les politiques en YAML, évaluées avec simpleeval | Accepté | 2026-12-06 |
+| [0007](0007-modular-monorepo.md) | Organiser le code en monorepo modulaire | Accepté | 2026-12-06 |
+| [0008](0008-qualification-worker.md) | Réunir classification et décision dans `qualification-worker` | Accepté | 2026-12-06 |
+| [0009](0009-k3d-then-k3s.md) | Démarrer sur k3d en local, puis k3s sur VPS | Accepté | 2026-12-06 |
+| [0010](0010-python-3-13.md) | Utiliser Python 3.13 | Accepté | 2026-12-06 |
+| [0011](0011-docs-as-code-markdown-mermaid.md) | Documentation en Markdown et Mermaid, sans site pour l'instant | Accepté | 2026-12-06 |
+
+Les décisions encore ouvertes sont listées dans la [feuille de route](../architecture/roadmap.md).
