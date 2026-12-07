@@ -21,6 +21,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - Agrégat `Ticket` du contexte `ticketing` : réception d'un ticket et événement de domaine `TicketReceived`.
 - Enregistrement de la qualification sur `Ticket` : passage à `QUALIFIED`, ou directement à `ESCALATED` sur une décision de tri `escalate` ; une qualification tardive est ignorée.
 - Cas d'usage `ReceiveTicket` : un doublon de soumission renvoie le ticket déjà reçu ; ports `TicketingUnitOfWork`, `TicketRepository`, `PersonalDataRedactor`, `IdGenerator` et `Clock`, avec leurs fakes en mémoire pour les tests.
+- Règle de traitement des erreurs dans `coding-principles.md` : union de résultats nommés pour une issue métier attendue, exception de domaine pour un invariant violé, exception technique traduite dans `entrypoints`.
 - Masqueur `RegexPersonalDataRedactor` : emails, téléphones et IBAN remplacés par des marqueurs, une même valeur gardant le même marqueur.
 
 ### Changed

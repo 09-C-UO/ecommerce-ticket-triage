@@ -40,7 +40,33 @@ Le code doit se lire comme un livre : les noms racontent l'intention, les commen
 - Refus par défaut : une route sans authentification explicite est une erreur.
 - Aucune option de configuration ne permet de désactiver un contrôle de sécurité.
 - La validation se fait une seule fois, à la frontière (schémas Pydantic dans `entrypoints`) ; le domaine fait ensuite confiance à ses types.
-- Échouer tôt et explicitement : exceptions de domaine nommées (`TicketHasAlreadyBeenAnswered`), jamais de `None` silencieux.
+- Échouer tôt et explicitement : jamais de `None` silencieux (voir la section suivante).
+
+## Issues attendues, invariants et pannes
+
+Une issue d'un appel se traite selon sa nature : valeur de retour, exception de domaine ou exception technique. Le projet ne suit pas le pattern Result à la Rust : sans opérateur `?`, chaque appel devrait déballer son résultat, et les frameworks lèvent de toute façon des exceptions.
+
+| Nature | Exemple | Traitement |
+| --- | --- | --- |
+| Issue métier attendue, que l'appelant doit traiter | Soumission en double, qualification arrivée trop tard | Union de résultats nommés en type de retour |
+| Invariant violé : commande qui n'aurait pas dû arriver | Répondre deux fois au même ticket | Exception de domaine nommée, définie dans `domain/errors.py` |
+| Panne technique | Postgres injoignable, timeout, erreur 503 | Exception du framework, laissée remonter |
+
+- Une issue attendue a un nom métier et une dataclass par cas : `type ReceptionOutcome = NewTicketReceived | DuplicateSubmission`.
+- L'appelant traite chaque cas avec un `match` qui se termine par `assert_never`. mypy signale alors chaque `match` qui oublie un cas ajouté plus tard.
+- Une issue attendue sans appelant pour la lire reste une valeur simple. L'union de résultats arrive avec son premier lecteur, comme toute abstraction.
+- `domain` et `application` ne contiennent aucun `try`/`except`. Le Unit of Work annule la transaction dans `__aexit__`, et l'exception poursuit sa route.
+- Les exceptions sont traduites une seule fois, dans `entrypoints` : en code HTTP pour une API, en ack, retry ou DLQ pour un consommateur (voir [résilience](resilience.md)).
+
+```python
+match outcome:
+    case NewTicketReceived(ticket_id=ticket_id):
+        return CreatedTicket(ticket_id)
+    case DuplicateSubmission(ticket_id=ticket_id):
+        return AlreadyReceivedTicket(ticket_id)
+    case _ as unreachable:
+        assert_never(unreachable)
+```
 
 ## Exemple
 
