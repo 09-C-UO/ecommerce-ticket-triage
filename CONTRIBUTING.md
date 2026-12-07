@@ -13,7 +13,7 @@
 Un changement est terminé quand toutes les cases qui le concernent sont cochées.
 
 - [ ] Les tests passent.
-- [ ] Les contrôles automatiques passent (ruff, mypy, import-linter, une fois l'outillage en place).
+- [ ] `make check` passe : ruff, markdownlint, liens de la documentation, mypy, tests et contrats import-linter.
 - [ ] Une décision structurante a son ADR (règle des trois questions sur cinq, voir [ADR-0001](docs/adr/0001-record-architecture-decisions.md)).
 - [ ] Un conteneur, un système externe ou une relation a changé : les diagrammes C4 sont à jour.
 - [ ] Un nouveau terme métier apparaît : il est dans le [glossaire](docs/glossary.md).

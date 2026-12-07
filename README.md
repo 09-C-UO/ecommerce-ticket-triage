@@ -6,7 +6,7 @@ C'est un projet d'apprentissage : architecture événementielle avec RabbitMQ, D
 
 ## État du projet
 
-Le projet est en conception : l'architecture et les décisions sont écrites, aucun code n'est encore exécutable. Le premier jalon, J1, fera traverser tout le pipeline à un ticket, en Docker Compose. Voir la [feuille de route](docs/architecture/roadmap.md).
+Le projet est en conception : l'architecture, les décisions et l'outillage sont en place, aucun code applicatif n'est encore écrit. Le premier jalon, J1, fera traverser tout le pipeline à un ticket, en Docker Compose. Voir la [feuille de route](docs/architecture/roadmap.md).
 
 ## Prérequis
 
@@ -15,10 +15,20 @@ Le projet est en conception : l'architecture et les décisions sont écrites, au
 | uv | 0.9 ou plus | `uv --version` |
 | Python | 3.13, installé et choisi par uv | `uv python find 3.13` |
 | Git | toute version récente | `git --version` |
+| Docker | avec Compose v2 | `docker compose version` |
 
 `uv python find 3.13` affiche le chemin d'un interpréteur 3.13. Si la commande échoue, `uv python install 3.13` l'installe. Le `python3` du système peut être une autre version : passer toujours par `uv run`.
 
-Docker et k3d seront nécessaires à partir des jalons J1 et J3.
+k3d sera nécessaire à partir du jalon J3.
+
+## Premiers pas
+
+1. Copier `deploy/compose/.env.example` vers `deploy/compose/.env` et remplacer chaque `change-me` par un mot de passe.
+2. Lancer `make install`. uv crée `.venv` avec toutes les dépendances. En cas d'échec, vérifier `uv python find 3.13`.
+3. Lancer `make up`. La commande rend la main quand Postgres et RabbitMQ sont `Healthy`. En cas d'échec, `docker compose --file deploy/compose/compose.yaml logs` montre la cause.
+4. Lancer `make check`. Tous les contrôles passent.
+
+`make help` liste les autres commandes ; `make down` arrête la pile en gardant les données.
 
 ## Documentation
 

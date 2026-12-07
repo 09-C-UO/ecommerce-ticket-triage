@@ -31,6 +31,15 @@ Ordres de grandeur, à mesurer au jalon J3.
 
 Le socle tient dans 3 à 4 Go. Les profils observability et llmops s'activent à la demande via les valeurs Helm, pas en permanence. Une limite `memory` sur chaque pod évite qu'un service gourmand fasse tomber le nœud.
 
+## Docker Compose avant Kubernetes
+
+De J1 à J2, Postgres et RabbitMQ tournent en Docker Compose (`deploy/compose/compose.yaml`) ; `make up` les démarre et attend leurs healthchecks.
+
+- Les ports n'écoutent que sur `127.0.0.1` : rien n'est exposé au réseau local.
+- Les mots de passe viennent de `deploy/compose/.env`, ignoré par Git ; `.env.example` donne la liste des variables. Compose refuse de démarrer s'il en manque une.
+- Les images sont épinglées par tag et par digest : un tag peut être republié, un digest non.
+- Le script `postgres/initdb/create-context-schemas.sh` crée un rôle et un schéma par contexte ([ADR 0019](../adr/0019-postgres-role-and-schema-per-context.md)). Postgres ne l'exécute que sur un volume vide : après une modification du script, `docker compose --file deploy/compose/compose.yaml down --volumes` efface les données pour le rejouer.
+
 Le GPU dans le cluster (NVIDIA device plugin, image k3s avec le runtime NVIDIA) reste un bonus du dernier jalon : sous WSL, c'est la partie la plus fragile de la configuration.
 
 *Dernière revue : 2026-12-06*

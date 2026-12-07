@@ -10,7 +10,7 @@ Ce monorepo modulaire évite les chemins en double du type `ingest_api/src/inges
 triage/
 ├── pyproject.toml                    # package unique, extras par déployable, ruff, mypy, import-linter
 ├── uv.lock
-├── Makefile                          # make test, make lint, make up, make eval
+├── Makefile                          # make check, make up : make help liste les cibles
 ├── Dockerfile                        # multi-target, ARG SERVICE choisit le déployable
 ├── src/triage/
 │   ├── platform/                     # technique pur, aucun concept métier
@@ -60,7 +60,7 @@ triage/
 │   │   ├── unit/                     # domaine et application, fakes en mémoire, zéro I/O
 │   │   └── integration/              # Postgres et RabbitMQ réels via testcontainers
 │   ├── contracts/                    # compatibilité des événements publiés
-│   └── architecture/                 # règles import-linter
+│   └── architecture/                 # test qui fait respecter les contrats import-linter
 ├── tools/
 │   ├── fake_erp/
 │   └── load/                         # générateur de tickets, scénarios de chaos
@@ -69,7 +69,7 @@ triage/
 │   └── run_eval.py
 ├── docs/                             # documentation docs-as-code (ADR, architecture, glossaire)
 ├── deploy/
-│   ├── compose/docker-compose.yml
+│   ├── compose/                      # compose.yaml, .env.example, postgres/initdb/
 │   ├── helm/                         # base-service, chart parapluie, values-local, values-vps
 │   └── argocd/
 └── .github/workflows/
@@ -79,8 +79,10 @@ triage/
 
 - Dans chaque contexte : `entrypoints` → `infrastructure` → `application` → `domain`, jamais dans l'autre sens.
 - Indépendance des contextes : `ticketing`, `qualification`, `reply`, `incident` et `model_gateway` ne s'importent jamais entre eux. Ils ne partagent que `contracts`, `shared_kernel` et `platform`.
-- `domain` n'importe aucun framework : ni Pydantic, ni SQLAlchemy, ni FastAPI, ni aio-pika.
+- `domain` et `application` n'importent aucun framework : ni Pydantic, ni SQLAlchemy, ni FastAPI, ni aio-pika, ni httpx.
 - `platform` n'importe aucun contexte.
+
+Les contrats vivent dans `pyproject.toml`, section `[tool.importlinter]`. Ils ne nomment que les contextes qui existent : `ticketing` et `qualification` en J1, puis un de plus à chaque jalon qui en ajoute un. Le test `tests/architecture/test_import_contracts.py` les exécute, donc `make test` casse dès qu'une flèche est violée.
 
 ## Couches d'un service
 

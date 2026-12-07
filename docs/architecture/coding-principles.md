@@ -74,9 +74,11 @@ class Ticket:
 
 | Outil | Règle |
 | --- | --- |
-| ruff | Complexité cyclomatique maximale de 8 (C901), 4 arguments maximum par fonction (PLR0913), règles de sécurité Bandit (S), pas de `print` |
-| mypy | Mode strict sur tout `src/triage` |
-| import-linter | Couches et indépendance des contextes (voir [arborescence et couches](code-structure.md)) |
+| ruff | Complexité cyclomatique maximale de 8 (C901), 4 arguments maximum par fonction hors `self` (PLR0913), règles de sécurité Bandit (S), pas de `print` (T20), pas de booléen qui change le comportement (FBT), pas de paramètre inutilisé (ARG), pas de code commenté (ERA), nommage PEP 8 (N), pas d'appel bloquant dans du code async (ASYNC) |
+| mypy | Mode strict sur `src` et `tests` |
+| import-linter | Couches, indépendance des contextes, domaine et application sans framework, `platform` sans contexte (voir [arborescence et couches](code-structure.md)) |
 | Revue de code | Chaque nom lu à voix haute doit avoir un sens pour quelqu'un du support |
+
+`make check` lance tous les contrôles automatiques ; la configuration vit dans `pyproject.toml`.
 
 *Dernière revue : 2026-12-06*

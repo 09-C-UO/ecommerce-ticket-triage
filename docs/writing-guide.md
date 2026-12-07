@@ -34,6 +34,7 @@ Avant de créer une page, répondre à quatre questions : qui la lit, quand, com
 - Chaque flèche va dans un seul sens et porte un verbe ; entre conteneurs, ajouter le protocole.
 - Chaque diagramme a un titre dans le texte au-dessus, une phrase de lecture en dessous qui donne le nombre de relations, et une légende.
 - Libellés entre guillemets : `id["libellé"]`, `-->|"verbe"|`.
+- `make lint` vérifie le Markdown (markdownlint) et les liens relatifs, ancres comprises (lychee). Il ne vérifie ni les liens externes ni les diagrammes.
 - Une erreur de syntaxe Mermaid peut faire disparaître une flèche sans message : à chaque modification, compter les flèches du rendu GitHub et comparer avec la phrase de lecture.
 - Un diagramme faux nuit plus qu'un diagramme absent : pas de C4 niveau 3 ou 4 tant que le code n'existe pas.
 

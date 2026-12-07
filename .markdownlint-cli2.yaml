@@ -1,0 +1,8 @@
+config:
+  # Long table rows are allowed by docs/writing-guide.md.
+  MD013: false
+  # The closing line *Dernière revue : AAAA-MM-JJ* is a writing-guide convention, not a heading.
+  MD036: false
+globs:
+  - "**/*.md"
+gitignore: true

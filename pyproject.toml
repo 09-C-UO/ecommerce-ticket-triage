@@ -1,0 +1,105 @@
+[project]
+name = "triage"
+version = "0.0.0"
+description = "Tri automatique des tickets de support e-commerce"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.13"
+dependencies = [
+    "asyncpg>=0.32.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.1.10",
+]
+
+[project.optional-dependencies]
+ingest-api = [
+    "fastapi>=0.165.2",
+    "uvicorn>=0.55.0",
+]
+qualification-worker = [
+    "aio-pika>=10.2.3",
+]
+ticketing-worker = [
+    "aio-pika>=10.2.3",
+]
+outbox-relay = [
+    "aio-pika>=10.2.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.17",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+# Code samples in the docs illustrate an idea; they are not formatted like the code.
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+# Each family enforces a rule from docs/architecture/coding-principles.md.
+select = [
+    "E", "W", "F", "I", "B", "UP", "SIM", "RUF", "N",
+    "C90",      # cyclomatic complexity
+    "PLR0913",  # too many arguments
+    "S",        # Bandit security rules
+    "T20",      # no print
+    "FBT",      # no boolean that switches behaviour
+    "ARG",      # no unused parameter
+    "ERA",      # no commented-out code
+    "ASYNC",    # no blocking call inside async code
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pylint]
+max-args = 4
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+# tests/ mirrors src/ without __init__.py: module names come from the folder path.
+explicit_package_bases = true
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config", "--import-mode=importlib", "-ra"]
+
+[tool.importlinter]
+root_package = "triage"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Each context depends inward, toward its domain"
+type = "layers"
+containers = ["triage.ticketing", "triage.qualification"]
+layers = ["entrypoints", "infrastructure", "application", "domain"]
+
+[[tool.importlinter.contracts]]
+name = "Bounded contexts never import each other"
+type = "independence"
+modules = ["triage.ticketing", "triage.qualification"]
+
+[[tool.importlinter.contracts]]
+name = "Domain and application import no framework"
+type = "forbidden"
+source_modules = ["triage.*.domain", "triage.*.application"]
+forbidden_modules = ["pydantic", "sqlalchemy", "fastapi", "aio_pika", "httpx"]
+
+[[tool.importlinter.contracts]]
+name = "Platform knows no bounded context"
+type = "forbidden"
+source_modules = ["triage.platform"]
+forbidden_modules = ["triage.ticketing", "triage.qualification"]

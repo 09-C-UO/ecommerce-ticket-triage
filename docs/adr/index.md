@@ -22,5 +22,6 @@ Chaque fichier de ce dossier capture une décision structurante, son contexte et
 | [0016](0016-embeddings-through-gateway.md) | Calculer les embeddings des tickets dans `decision-gateway` | Accepté | 2026-12-06 |
 | [0017](0017-ticketing-worker.md) | Ajouter le déployable `ticketing-worker` | Accepté | 2026-12-06 |
 | [0018](0018-review-inside-ticket.md) | Faire de la validation d'un brouillon une entité de `Ticket` | Accepté | 2026-12-06 |
+| [0019](0019-postgres-role-and-schema-per-context.md) | Isoler chaque contexte dans Postgres par un rôle et un schéma, créés hors d'Alembic | Accepté | 2026-12-07 |
 
 Les décisions encore ouvertes sont listées dans la [feuille de route](../architecture/roadmap.md).

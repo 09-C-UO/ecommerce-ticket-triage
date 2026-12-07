@@ -1,0 +1,40 @@
+name: triage
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+    environment:
+      POSTGRES_DB: triage
+      POSTGRES_USER: ${POSTGRES_USER:?set it in deploy/compose/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in deploy/compose/.env}
+      TICKETING_DB_PASSWORD: ${TICKETING_DB_PASSWORD:?set it in deploy/compose/.env}
+      QUALIFICATION_DB_PASSWORD: ${QUALIFICATION_DB_PASSWORD:?set it in deploy/compose/.env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # Runs only when postgres-data is empty: see docs/architecture/local-environment.md.
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # TCP on purpose: during initialisation the server only listens on its Unix socket.
+      test: ["CMD-SHELL", "pg_isready --host 127.0.0.1 --username \"$$POSTGRES_USER\" --dbname triage"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  rabbitmq:
+    image: rabbitmq:4.4.1-management@sha256:d74949457982b2e9d353f8c983f6b490b3b19b83c75209761c338df4c886fc52
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?set it in deploy/compose/.env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?set it in deploy/compose/.env}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "--quiet", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 12
+
+volumes:
+  postgres-data:

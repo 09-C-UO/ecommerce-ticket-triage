@@ -14,6 +14,10 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - Licence MIT.
 - Event Storming du cycle de vie d'un ticket (`docs/architecture/event-storming.md`) et catalogue des événements d'intégration (`docs/event-catalog.md`).
 - ADR 0012 à 0018 : masquage à la réception, envoi des réponses par `ticketing`, nommage des événements, watchdog, embeddings par la gateway, déployable `ticketing-worker`, validation intégrée à `Ticket`.
+- Outillage du monorepo : `pyproject.toml` avec un extra par déployable de J1, ruff, mypy strict, pytest et contrats import-linter ; cibles `make check`, `make up` et `make down`.
+- Docker Compose (`deploy/compose/compose.yaml`) : Postgres 16 avec pgvector et RabbitMQ 4 avec l'interface de gestion, images épinglées par digest, ports limités à `127.0.0.1`.
+- ADR 0019 : un rôle et un schéma Postgres par contexte, créés hors d'Alembic.
+- Contrôle de la documentation par markdownlint et lychee dans `make lint`.
 
 ### Changed
 
@@ -21,3 +25,4 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - Cycle de vie du ticket : nouveaux états `DRAFT_REJECTED` et `REPLY_APPROVED`, escalade sur échéance dépassée.
 - `Review` devient une entité de `Ticket` ; `Reply` se limite aux brouillons.
 - Critère de sortie de J1 : un ticket reçu revient dans `ticketing` à l'état `QUALIFIED`.
+- L'outbox minimale et `outbox-relay` passent de J2 à J1.
