@@ -27,6 +27,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 
 ### Changed
 
+- Les cas d'usage vivent dans `application/use_cases/`, un fichier par commande ; une classe porte le nom de ce qu'elle fait, sans suffixe `UseCase`, `Service` ou `Handler`.
 - Événements renommés : `ticket.qualified` devient `qualification.decided`, `ticket.awaiting_review` devient `reply.drafted`, `ticket.reviewed` devient `review.rejected` ; `ticket.responded` et `llm.call.recorded` ne sont plus publiés.
 - Cycle de vie du ticket : nouveaux états `DRAFT_REJECTED` et `REPLY_APPROVED`, escalade sur échéance dépassée.
 - `Review` devient une entité de `Ticket` ; `Reply` se limite aux brouillons.

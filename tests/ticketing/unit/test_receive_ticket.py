@@ -7,7 +7,7 @@ from tests.ticketing.fakes import (
     StubRedactor,
     UniqueIdGenerator,
 )
-from triage.ticketing.application.receive_ticket import ReceiveTicket
+from triage.ticketing.application.use_cases.receive_ticket import ReceiveTicket
 from triage.ticketing.domain.events import TicketReceived
 
 pytestmark = pytest.mark.anyio

@@ -40,10 +40,11 @@ triage/
 │   │   │   └── errors.py
 │   │   ├── application/
 │   │   │   ├── ports.py              # TicketRepository, UnitOfWork, Clock
-│   │   │   ├── receive_ticket.py     # un fichier par cas d'usage
-│   │   │   ├── record_qualification.py
-│   │   │   ├── approve_draft.py
-│   │   │   └── send_reply.py
+│   │   │   └── use_cases/            # un fichier par cas d'usage, nommé comme sa commande
+│   │   │       ├── receive_ticket.py
+│   │   │       ├── record_qualification.py
+│   │   │       ├── approve_draft.py
+│   │   │       └── send_reply.py
 │   │   ├── infrastructure/
 │   │   │   ├── persistence/          # tables, repositories, unit_of_work
 │   │   │   └── messaging/            # traducteur domaine vers contrats
@@ -93,7 +94,7 @@ Les contrats vivent dans `pyproject.toml`, section `[tool.importlinter]`. Ils ne
 | Couche | Contient | Peut importer | Ne doit jamais importer |
 | --- | --- | --- | --- |
 | `domain` | Entités, value objects, machine à états du ticket, événements de domaine, règles métier pures | Bibliothèque standard uniquement | Pydantic, SQLAlchemy, FastAPI, aio-pika, httpx |
-| `application` | Commandes, handlers (un cas d'usage par handler), ports définis comme `Protocol` | `domain` | `infrastructure`, `entrypoints`, tout framework |
+| `application` | Cas d'usage (un par fichier, dans `use_cases/`), ports définis comme `Protocol` | `domain` | `infrastructure`, `entrypoints`, tout framework |
 | `infrastructure` | Adapters qui implémentent les ports : repositories SQLAlchemy, Unit of Work, publisher, clients HTTP des fournisseurs | `application`, `domain`, `platform`, `contracts` | `entrypoints` |
 | `entrypoints` | Routers FastAPI, consumers aio-pika, DTO HTTP, traduction des erreurs en codes HTTP ou en décision ack, retry ou DLQ | `application`, bootstrap | Accès direct à la base ou au broker |
 
