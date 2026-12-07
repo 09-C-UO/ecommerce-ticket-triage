@@ -58,6 +58,8 @@ select = [
     "ASYNC",    # no blocking call inside async code
     "TID252",   # no relative import: every import says where the name comes from
 ]
+# A domain exception names the broken rule (TicketHasAlreadyBeenAnswered), without an Error suffix.
+ignore = ["N818"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
