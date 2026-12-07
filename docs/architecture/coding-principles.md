@@ -4,7 +4,7 @@ Le code doit se lire comme un livre : les noms racontent l'intention, les commen
 
 ## Le langage du domaine, mot pour mot
 
-- Les noms de classes, méthodes et variables reprennent le [langage commun](../glossary.md) : `Ticket.receive()`, `qualification.decide_with(policy)`, `reply.approve_by(agent)`.
+- Les noms de classes, méthodes et variables reprennent le [langage commun](../glossary.md) : `Ticket.receive()`, `policy.apply(answers)`, `reply.approve_by(agent)`.
 - Interdits : `process`, `handle`, `data`, `info`, `manager`, `helper`, `utils`, `misc`. Un nom vague cache une décision qui n'a pas été prise.
 - Une classe porte le nom de ce qu'elle fait, pas de son rôle dans l'architecture : `ReceiveTicket`, pas `ReceiveTicketUseCase`, `TicketService` ou `TicketHandler`. Le dossier dit déjà le rôle : `application/use_cases/`.
 - Aucune abréviation : `seconds_before_next_retry`, pas `delay` ; `already_received_ticket`, pas `t`.
