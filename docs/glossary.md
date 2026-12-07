@@ -7,12 +7,13 @@ Chaque terme métier a un seul nom dans le code et un seul sens dans tout le pro
 | Terme métier | Nom dans le code | Sens |
 | --- | --- | --- |
 | Ticket | `Ticket` | Demande d'un client, de sa réception à sa réponse finale |
-| Qualification | `Qualification` | Réponses aux questions sur un ticket et action décidée |
+| Qualification | `Qualification` | Réponses aux questions sur un ticket et décision de tri |
 | Politique | `Policy` | Ensemble versionné de règles d'un tenant |
-| Réponse automatique | `Action.AUTO_REPLY` | Réponse envoyée sans intervention humaine |
-| Brouillon à valider | `Action.DRAFT_FOR_REVIEW` | Réponse proposée, envoyée après validation d'un agent |
+| Décision de tri | `TriageDecision` | Traitement choisi pour un ticket par la politique du tenant : réponse automatique, brouillon à valider ou escalade |
+| Réponse automatique | `TriageDecision.AUTO_REPLY` | Réponse envoyée sans intervention humaine |
+| Brouillon à valider | `TriageDecision.DRAFT_FOR_REVIEW` | Réponse proposée, envoyée après validation d'un agent |
 | Brouillon refusé | `TicketStatus.DRAFT_REJECTED` | Brouillon rejeté par un agent avec un motif ; un second brouillon est rédigé, un deuxième refus escalade le ticket |
-| Escalade | `Action.ESCALATE` | Ticket confié en priorité à un agent, sans brouillon |
+| Escalade | `TriageDecision.ESCALATE` | Ticket confié en priorité à un agent, sans brouillon |
 | Validation | `Review` | Décision d'un agent sur un brouillon, validé ou refusé ; entité du `Ticket` |
 | Réponse | `Reply` | Brouillon rédigé par `reply` pour un ticket ; `ticketing` l'approuve puis l'envoie |
 | Texte masqué | `RedactedMessage`, `subject_redacted`, `body_redacted` | Sujet et corps dont les données personnelles sont remplacées par des marqueurs ; seul texte qui circule entre contextes. Pseudonymisé au sens du RGPD, pas anonymisé : `ticketing` garde la correspondance entre marqueurs et valeurs, et le masquage peut laisser passer une donnée. Il reste une donnée personnelle, soumise à la rétention et à l'effacement |

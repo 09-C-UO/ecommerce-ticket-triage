@@ -12,7 +12,7 @@ flowchart TB
     agent(["Agent support<br/>[Personne]<br/>Valide les brouillons, corrige les qualifications"])
     admin(["Administrateur<br/>[Personne]<br/>Active les politiques, rejoue les messages en échec"])
 
-    triage["triage<br/>[Système logiciel]<br/>Qualifie chaque ticket, décide de l'action, répond ou escalade"]
+    triage["triage<br/>[Système logiciel]<br/>Qualifie chaque ticket, prend la décision de tri, répond ou escalade"]
 
     erp["ERP e-commerce<br/>[Système externe]<br/>Commandes et remboursements, simulé par fake-erp"]
     llm["Fournisseurs LLM cloud<br/>[Système externe]<br/>Decisions API et LLM génératif"]

@@ -31,14 +31,14 @@ Un client a soumis un ticket, enregistré une seule fois par clé d'idempotence.
 
 ## `qualification.decided`
 
-Le modèle a répondu aux questions et la politique du tenant a choisi l'action.
+Le modèle a répondu aux questions et la politique du tenant a pris la décision de tri.
 
 | Champ | Type | Sens |
 | --- | --- | --- |
 | `subject_redacted` | texte | Recopié de `ticket.received`, pour `reply` et `incident` |
 | `body_redacted` | texte | Recopié de `ticket.received` |
 | `answers` | liste | Une réponse par question : `name`, `type`, `probability`, `choice` ou `score`, `confidence`, `level`, `provider` |
-| `action` | texte (`auto_reply`, `draft_for_review`, `escalate`) | Action décidée |
+| `triage_decision` | texte (`auto_reply`, `draft_for_review`, `escalate`) | Décision de tri |
 | `rule_name` | texte | Règle de la politique qui a décidé |
 | `policy_version` | entier | Version de la politique appliquée |
 | `max_level_used` | entier, 0 à 3 | Plus haut niveau de cascade sollicité |

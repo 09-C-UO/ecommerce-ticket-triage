@@ -1,6 +1,6 @@
 # Couche de décision
 
-Le modèle propose, les règles décident. Des fournisseurs de modèles répondent à des questions typées avec des probabilités ; `qualification-worker` transforme ensuite ces probabilités en action avec des règles déterministes.
+Le modèle propose, les règles décident. Des fournisseurs de modèles répondent à des questions typées avec des probabilités ; `qualification-worker` transforme ensuite ces probabilités en décision de tri avec des règles déterministes.
 
 ## Interface interne
 
@@ -62,16 +62,16 @@ version: 7
 rules:
   - name: injection_suspected
     when: "predicate.prompt_injection >= 0.5"
-    action: escalate
+    triage_decision: escalate
   - name: vip_or_angry
     when: "predicate.vip >= 0.8 or predicate.negative_sentiment >= 0.85"
-    action: escalate
+    triage_decision: escalate
   - name: simple_and_sure
     when: "choice.category in ['password_reset', 'order_status'] and choice.confidence >= 0.9"
-    action: auto_reply
+    triage_decision: auto_reply
   - name: default
     when: "true"
-    action: draft_for_review
+    triage_decision: draft_for_review
 ```
 
 Les règles sont évaluées dans l'ordre avec simpleeval : la première qui correspond gagne. Seuls les noms `predicate`, `choice` et `score` sont exposés aux expressions.

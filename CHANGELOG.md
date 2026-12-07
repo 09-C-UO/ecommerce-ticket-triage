@@ -19,6 +19,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - ADR 0019 : un rôle et un schéma Postgres par contexte, créés hors d'Alembic.
 - Contrôle de la documentation par markdownlint et lychee dans `make lint`.
 - Agrégat `Ticket` du contexte `ticketing` : réception d'un ticket et événement de domaine `TicketReceived`.
+- Enregistrement de la qualification sur `Ticket` : passage à `QUALIFIED`, ou directement à `ESCALATED` sur une décision de tri `escalate` ; une qualification tardive est ignorée.
 
 ### Changed
 
@@ -27,3 +28,4 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - `Review` devient une entité de `Ticket` ; `Reply` se limite aux brouillons.
 - Critère de sortie de J1 : un ticket reçu revient dans `ticketing` à l'état `QUALIFIED`.
 - L'outbox minimale et `outbox-relay` passent de J2 à J1.
+- Le champ `action` de `qualification.decided` devient `triage_decision`, terme du glossaire pour le traitement choisi : réponse automatique, brouillon à valider ou escalade.

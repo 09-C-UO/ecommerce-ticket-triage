@@ -29,8 +29,8 @@ Un cadre gris regroupe les post-it d'un même bounded context. Un événement ma
 Un ticket est reçu, qualifié, puis suit l'un des trois chemins décidés par la politique du tenant : réponse automatique, brouillon à valider, ou escalade. Le watchdog et la détection d'incident se greffent sur ces chemins.
 
 1. `ticket.received` : un client a soumis un ticket ; `ticketing` l'a masqué et enregistré.
-2. `qualification.decided` : le modèle a répondu aux questions, la politique a choisi l'action.
-3. Qualification enregistrée (interne) : le ticket passe à `QUALIFIED`, ou directement à `ESCALATED` si l'action est `escalate`.
+2. `qualification.decided` : le modèle a répondu aux questions, la politique a pris la décision de tri.
+3. Qualification enregistrée (interne) : le ticket passe à `QUALIFIED`, ou directement à `ESCALATED` si la décision de tri est `escalate`.
 4. `reply.drafted` : `responder` a rédigé un brouillon (`auto_reply` ou `draft_for_review`).
 5. Brouillon soumis à validation (interne), ou réponse approuvée directement en `auto_reply`.
 6. Brouillon refusé : `review.rejected` demande un second brouillon ; un deuxième refus escalade le ticket.
@@ -100,7 +100,7 @@ Lecture : le client lance la réception ; chaque événement publié déclenche 
 
 ### Rédaction d'un brouillon (J4)
 
-Le chemin des actions `auto_reply` et `draft_for_review`, jusqu'à la décision de `ticketing` :
+Le chemin des décisions de tri `auto_reply` et `draft_for_review`, jusqu'à la décision de `ticketing` :
 
 ```mermaid
 flowchart LR
@@ -263,7 +263,7 @@ flowchart LR
 
 Lecture : toute escalade alimente la file prioritaire ; la réponse de l'agent rejoint ensuite le chemin d'envoi de la section précédente. Le diagramme compte 9 relations. Légende : voir [Lire les diagrammes](#lire-les-diagrammes).
 
-`TicketEscalated` a trois origines : l'action `escalate` à l'enregistrement de la qualification, le deuxième refus d'un brouillon, et l'échéance dépassée montrée ici.
+`TicketEscalated` a trois origines : la décision de tri `escalate` à l'enregistrement de la qualification, le deuxième refus d'un brouillon, et l'échéance dépassée montrée ici.
 
 ### Détection d'incident (J6)
 
@@ -329,7 +329,7 @@ Chaque commande modifie un seul agrégat, dans une seule transaction.
 | --- | --- | --- | --- | --- | --- |
 | `ReceiveTicket` | Client | `Ticket` | Tenant authentifié par sa clé d'API ; clé d'idempotence unique par tenant (un doublon renvoie l'identifiant existant, sans événement) | `ticket.received` | J1 |
 | `QualifyTicket` | `WhenTicketIsReceivedQualifyTicket` | `Qualification` | Une qualification par ticket ; immuable une fois décidée ; liée à la version active de la politique | `qualification.decided` | J1 |
-| `RecordQualification` | `WhenQualificationIsDecidedRecordQualification` | `Ticket` | Ticket en `RECEIVED` ; un événement périmé est ignoré grâce à la version | `TicketQualified` ou `TicketEscalated` | J1 |
+| `RecordQualification` | `WhenQualificationIsDecidedRecordQualification` | `Ticket` | Ticket en `RECEIVED` : une qualification arrivée après un changement d'état est ignorée ; la version protège des écritures concurrentes | `TicketQualified` ou `TicketEscalated` | J1 |
 | `EscalateTicket` | `WhenDeadlineIsMissedEscalateTicket` | `Ticket` | Ticket dans un état non final ; échéance de l'état dépassée | `TicketEscalated` | J2 |
 | `DraftReply` | `WhenQualificationIsDecidedDraftReply`, `WhenReviewIsRejectedRedraftReply` | `Reply` | Deux brouillons au plus par ticket ; un second brouillon seulement après un refus ; un remboursement au-dessus du plafond n'apparaît que dans un brouillon à valider (J6) | `reply.drafted` | J4 |
 | `RecordDraft` | `WhenReplyIsDraftedRecordDraft` | `Ticket` | Ticket en `QUALIFIED` ou `DRAFT_REJECTED` | `ReplyApproved` en `auto_reply`, sinon `DraftSubmittedForReview` | J4 |

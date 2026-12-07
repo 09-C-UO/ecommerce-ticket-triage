@@ -20,7 +20,7 @@ flowchart TB
         ticketing_worker["ticketing-worker<br/>[Conteneur : Python, aio-pika]<br/>Suit le cycle de vie, envoie les réponses, watchdog"]
         relay["outbox-relay<br/>[Conteneur : Python]<br/>Publie les événements des outbox"]
         broker[("RabbitMQ<br/>[Conteneur : broker]<br/>Exchange tickets, files, retries, DLQ")]
-        qualification["qualification-worker<br/>[Conteneur : Python, aio-pika]<br/>Questionne le modèle, choisit l'action"]
+        qualification["qualification-worker<br/>[Conteneur : Python, aio-pika]<br/>Questionne le modèle, prend la décision de tri"]
         responder["responder<br/>[Conteneur : Python, aio-pika]<br/>Rédige les brouillons"]
         incident["incident-detector<br/>[Conteneur : Python, aio-pika]<br/>Détecte les pics de tickets similaires"]
         gateway["decision-gateway<br/>[Conteneur : FastAPI interne]<br/>Cascade, budgets, cache, coûts"]

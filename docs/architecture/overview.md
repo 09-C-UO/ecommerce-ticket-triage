@@ -1,13 +1,13 @@
 # Vision et périmètre
 
-`triage` trie automatiquement les tickets de support d'un site e-commerce fictif : commandes, livraisons, remboursements. Un modèle classe chaque ticket. Un moteur de règles déterministe décide de l'action. Une couche de décision choisit, pour chaque question, le fournisseur le moins cher capable d'y répondre.
+`triage` trie automatiquement les tickets de support d'un site e-commerce fictif : commandes, livraisons, remboursements. Un modèle classe chaque ticket. Un moteur de règles déterministe prend la décision de tri. Une couche de décision choisit, pour chaque question, le fournisseur le moins cher capable d'y répondre.
 
 Le choix du domaine e-commerce est tracé dans l'[ADR 0002](../adr/0002-e-commerce-domain.md).
 
 ## Objectifs produit
 
 - Classer chaque ticket : catégorie, urgence, sentiment, entités, signaux de risque (client VIP, tentative de prompt injection).
-- Décider de l'action de façon auditable : réponse automatique, brouillon validé par un agent, ou escalade.
+- Prendre la décision de tri de façon auditable : réponse automatique, brouillon validé par un agent, ou escalade.
 - Détecter les incidents : un pic de tickets similaires ouvre un incident, auquel chaque ticket du groupe est rattaché.
 - Mesurer et plafonner le coût par ticket, par tenant et par étape.
 

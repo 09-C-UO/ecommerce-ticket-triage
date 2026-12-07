@@ -25,3 +25,6 @@ dist/
 
 # Claude Code
 .claude/settings.local.json
+
+# Personal playground, never committed
+scratch/

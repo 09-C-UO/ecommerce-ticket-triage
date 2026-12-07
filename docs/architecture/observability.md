@@ -17,7 +17,7 @@ Trois questions doivent avoir une réponse chiffrée à tout moment : le systèm
 
 ## Évaluation
 
-- Dataset doré : quelques centaines de tickets synthétiques étiquetés à la main (catégorie, urgence, prédicats, action attendue), dont un jeu de tickets malveillants.
+- Dataset doré : quelques centaines de tickets synthétiques étiquetés à la main (catégorie, urgence, prédicats, décision de tri attendue), dont un jeu de tickets malveillants.
 - Mesures par question : précision, rappel, calibration (une probabilité de 0.9 doit être juste environ 9 fois sur 10), coût par ticket.
 - Mesure de bout en bout : taux de mauvaise réponse automatique, taux d'escalade, taux de validation humaine.
 - La CI rejoue le dataset à chaque changement de prompt, de modèle, de seuil ou de règle ; une régression au-delà d'une tolérance bloque la fusion.

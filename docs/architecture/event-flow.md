@@ -47,10 +47,10 @@ Les six événements publiés, leurs producteurs, leurs consommateurs et leurs c
 stateDiagram-v2
     [*] --> RECEIVED
     RECEIVED --> QUALIFIED: qualification.decided
-    RECEIVED --> ESCALATED: échéance dépassée
+    RECEIVED --> ESCALATED: qualification.decided (escalate) ou échéance dépassée
     QUALIFIED --> REPLY_APPROVED: brouillon en auto_reply
     QUALIFIED --> AWAITING_REVIEW: brouillon en draft_for_review
-    QUALIFIED --> ESCALATED: escalate ou échéance dépassée
+    QUALIFIED --> ESCALATED: échéance dépassée
     AWAITING_REVIEW --> REPLY_APPROVED: brouillon validé
     AWAITING_REVIEW --> DRAFT_REJECTED: premier refus
     AWAITING_REVIEW --> ESCALATED: deuxième refus ou échéance dépassée
@@ -64,7 +64,7 @@ stateDiagram-v2
 Lecture : un ticket part de `RECEIVED` et finit toujours en `RESPONDED` ; tous les chemins passent par `REPLY_APPROVED`, puis `ticketing` envoie la réponse. Le diagramme compte 14 transitions. Légende : un rectangle est un état, une flèche une transition libellée par son déclencheur.
 
 - `RECEIVED` : le ticket est masqué, enregistré, et `ticket.received` part via l'outbox.
-- `QUALIFIED` : la qualification est enregistrée ; le ticket attend un brouillon. L'action `escalate` passe directement à `ESCALATED`.
+- `QUALIFIED` : la qualification est enregistrée ; le ticket attend un brouillon. Une décision de tri `escalate` fait passer le ticket directement de `RECEIVED` à `ESCALATED`, sans passer par `QUALIFIED`.
 - `AWAITING_REVIEW` : un brouillon attend la décision d'un agent.
 - `DRAFT_REJECTED` : le premier brouillon a été refusé ; `reply` en rédige un second. Un deuxième refus escalade le ticket.
 - `ESCALATED` : le ticket est dans la file prioritaire, l'agent écrit lui-même la réponse.

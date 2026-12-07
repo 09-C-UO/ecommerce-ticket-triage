@@ -12,3 +12,16 @@ class TicketReceived:
     channel: Channel
     redacted_message: RedactedMessage
     received_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class TicketQualified:
+    ticket_id: TicketId
+
+
+@dataclass(frozen=True, slots=True)
+class TicketEscalated:
+    ticket_id: TicketId
+
+
+type TicketEvent = TicketReceived | TicketQualified | TicketEscalated

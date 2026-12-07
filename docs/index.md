@@ -1,6 +1,6 @@
 # Documentation de triage
 
-`triage` trie automatiquement les tickets de support d'un site e-commerce fictif : un modèle classe chaque ticket, des règles déterministes décident de l'action, et une cascade choisit le fournisseur le moins cher capable de répondre.
+`triage` trie automatiquement les tickets de support d'un site e-commerce fictif : un modèle classe chaque ticket, des règles déterministes prennent la décision de tri, et une cascade choisit le fournisseur le moins cher capable de répondre.
 
 Le projet est en conception : aucun code n'est encore écrit. Le premier jalon, J1, livre un socle événementiel en Docker Compose.
 

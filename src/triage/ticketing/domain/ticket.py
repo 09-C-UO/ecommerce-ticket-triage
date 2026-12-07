@@ -2,9 +2,15 @@ from datetime import datetime
 from typing import Self
 
 from triage.shared_kernel.identifiers import TenantId, TicketId
-from triage.ticketing.domain.events import TicketReceived
+from triage.ticketing.domain.events import (
+    TicketEscalated,
+    TicketEvent,
+    TicketQualified,
+    TicketReceived,
+)
 from triage.ticketing.domain.submission import RedactedMessage, Submission
 from triage.ticketing.domain.ticket_status import TicketStatus
+from triage.ticketing.domain.triage_decision import TriageDecision
 
 
 class Ticket:
@@ -21,7 +27,7 @@ class Ticket:
         self._received_at = received_at
         self._status = TicketStatus.RECEIVED
         self._version = 1
-        self._recorded_events: list[TicketReceived] = []
+        self._recorded_events: list[TicketEvent] = []
 
     @classmethod
     def receive(
@@ -59,10 +65,33 @@ class Ticket:
     def version(self) -> int:
         return self._version
 
-    def collect_events(self) -> list[TicketReceived]:
+    def collect_events(self) -> list[TicketEvent]:
         events = self._recorded_events
         self._recorded_events = []
         return events
 
-    def _record_event(self, event: TicketReceived) -> None:
+    def record_qualification(self, triage_decision: TriageDecision) -> None:
+        if self._qualification_arrives_too_late():
+            return
+        if triage_decision is TriageDecision.ESCALATE:
+            self._escalate()
+        else:
+            self._qualify()
+
+    def _qualification_arrives_too_late(self) -> bool:
+        return self._status is not TicketStatus.RECEIVED
+
+    def _qualify(self) -> None:
+        self._transition_to(TicketStatus.QUALIFIED)
+        self._record_event(TicketQualified(ticket_id=self._id))
+
+    def _escalate(self) -> None:
+        self._transition_to(TicketStatus.ESCALATED)
+        self._record_event(TicketEscalated(ticket_id=self._id))
+
+    def _transition_to(self, next_status: TicketStatus) -> None:
+        self._status = next_status
+        self._version += 1
+
+    def _record_event(self, event: TicketEvent) -> None:
         self._recorded_events.append(event)
