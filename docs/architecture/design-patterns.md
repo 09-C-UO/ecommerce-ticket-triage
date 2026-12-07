@@ -43,7 +43,7 @@ safety_cascade = DecisionCascade(
 | Value Object auto-validé | `Probability`, `ConfidenceThreshold`, `UsdAmount`, `TenantId` | Une probabilité de 1.2 est refusée à la construction, une fois pour toutes |
 | Machine à états explicite | `TicketStatus`, `ReplyStatus`, `IncidentStatus` | Les transitions autorisées se lisent dans une seule table |
 | Domain Event | `TicketResponded`, `ReplyApproved`, `QualificationDecided` | Les agrégats enregistrent ce qui s'est passé ; le Unit of Work le publie via l'outbox |
-| Domain Service | `PolicyEvaluator` | Une logique métier qui n'appartient à aucun agrégat |
+| Domain Service | `CascadeRouter` | Une logique métier qui n'appartient à aucun agrégat |
 | Règles en données | `Policy` (YAML) évaluée par simpleeval, première règle qui correspond | Les règles changent sans redéploiement, avec versionnement et audit |
 | Réactions métier | `WhenQualificationIsDecidedDraftReply`, `WhenDeadlineIsMissedEscalateTicket` | Chaque « quand X, alors Y » est une classe nommée, trouvable par son nom |
 

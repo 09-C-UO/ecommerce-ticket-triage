@@ -83,7 +83,7 @@ La validation d'un brouillon (`Review`) est une entité de `Ticket`, pas un agr�
 - Une transaction modifie un seul agrégat ; les autres sont référencés par identifiant.
 - Un repository par racine d'agrégat, jamais par table.
 - Les factories portent un nom métier : `Ticket.receive()`, `Qualification.start()`.
-- Les services de domaine portent ce qui n'appartient à aucun agrégat : `PolicyEvaluator`, `CascadeRouter`.
+- Les services de domaine portent ce qui n'appartient à aucun agrégat : `CascadeRouter`. Appliquer ses propres règles appartient à `Policy` : `policy.apply(answers)`.
 - Les événements de domaine (`domain/events.py`) restent internes au contexte. Les événements d'intégration (`contracts/`) sont publiés. Un traducteur dans `infrastructure/messaging/` passe de l'un à l'autre au moment d'écrire dans l'outbox. Le domaine évolue ainsi sans casser les autres contextes.
 
 ## Le mot Policy

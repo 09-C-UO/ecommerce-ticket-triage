@@ -23,7 +23,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - Cas d'usage `ReceiveTicket` : un doublon de soumission renvoie le ticket déjà reçu ; ports `TicketingUnitOfWork`, `TicketRepository`, `PersonalDataRedactor`, `IdGenerator` et `Clock`, avec leurs fakes en mémoire pour les tests.
 - Règle de traitement des erreurs dans `coding-principles.md` : union de résultats nommés pour une issue métier attendue, exception de domaine pour un invariant violé, exception technique traduite dans `entrypoints`.
 - Masqueur `RegexPersonalDataRedactor` : emails, téléphones et IBAN remplacés par des marqueurs, une même valeur gardant le même marqueur.
-- Politique d'un tenant dans le contexte `qualification` : réponses typées du modèle (`PredicateAnswer`, `ChoiceAnswer`, `ScoreAnswer`), règles évaluées dans l'ordre par `PolicyEvaluator`, la première qui correspond donne la règle appliquée (`AppliedRule`).
+- Politique d'un tenant dans le contexte `qualification` : réponses typées du modèle (`PredicateAnswer`, `ChoiceAnswer`, `ScoreAnswer`), règles appliquées dans l'ordre par `Policy.apply`, la première qui correspond donne la règle appliquée (`AppliedRule`).
 
 ### Changed
 

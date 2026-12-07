@@ -52,7 +52,7 @@ triage/
 │   │       ├── ingest_http/          # déployable ingest-api : app, routes, bootstrap
 │   │       ├── backoffice_http/      # déployable backoffice-api
 │   │       └── ticketing_worker/     # déployable ticketing-worker : consumer, envoi, watchdog
-│   ├── qualification/                # même découpage ; domain/ contient policy_evaluator.py
+│   ├── qualification/                # même découpage ; domain/ contient policy.py
 │   ├── reply/                        # infrastructure/erp/ = Anti-Corruption Layer
 │   ├── incident/
 │   ├── model_gateway/                # infrastructure/providers/ = une ACL par fournisseur

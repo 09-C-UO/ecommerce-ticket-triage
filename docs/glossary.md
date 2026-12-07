@@ -30,7 +30,7 @@ Le mot désigne trois choses différentes dans la littérature. Le projet le ré
 
 | Sens | Nom retenu dans le code | Exemple |
 | --- | --- | --- |
-| Règles décisionnelles d'un tenant | `Policy` | Policy version 7 du tenant `acme`, évaluée par `PolicyEvaluator` |
+| Règles décisionnelles d'un tenant | `Policy` | Policy version 7 du tenant `acme`, appliquée par `policy.apply(answers)` |
 | Réaction « quand cet événement arrive, faire cela » (Event Storming) | `When<Event><Action>` | `WhenQualificationIsDecidedDraftReply`, `WhenDeadlineIsMissedEscalateTicket` |
 | Algorithme interchangeable (« policy pattern », synonyme de Strategy) | `Provider` ou nom du rôle | `OllamaProvider`, `OpenAiDecisionsProvider` |
 

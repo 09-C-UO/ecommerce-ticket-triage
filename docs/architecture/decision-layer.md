@@ -76,7 +76,7 @@ rules:
 
 Les règles sont évaluées dans l'ordre avec simpleeval : la première qui correspond gagne. Seuls les noms `predicate`, `choice` et `score` sont exposés aux expressions.
 
-L'ordre d'évaluation est une règle métier : il vit dans le domaine, dans `PolicyEvaluator`, qui ne voit que des conditions Python. L'infrastructure compile chaque `when` en condition au chargement de la politique : le domaine ignore YAML et simpleeval.
+L'ordre d'évaluation est une règle métier : il vit dans le domaine, dans `Policy.apply`, qui ne voit que des conditions Python. L'infrastructure compile chaque `when` en condition au chargement de la politique : le domaine ignore YAML et simpleeval.
 
 Les seuils viennent de la calibration sur le dataset doré (voir [observabilité et évaluation](observability.md)). Ils pèsent le coût d'une mauvaise réponse automatique contre celui d'une validation humaine inutile.
 
