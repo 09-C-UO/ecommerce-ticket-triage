@@ -33,6 +33,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "anyio>=4.16.0",
     "import-linter>=2.17",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
@@ -79,6 +80,8 @@ mypy_path = "src"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Lets tests import shared fakes and builders as tests.<context>.<module>.
+pythonpath = ["."]
 addopts = ["--strict-markers", "--strict-config", "--import-mode=importlib", "-ra"]
 
 [tool.importlinter]

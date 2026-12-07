@@ -8,7 +8,11 @@ from triage.ticketing.domain.events import (
     TicketQualified,
     TicketReceived,
 )
-from triage.ticketing.domain.submission import RedactedMessage, Submission
+from triage.ticketing.domain.submission import (
+    IdempotencyKey,
+    RedactedMessage,
+    Submission,
+)
 from triage.ticketing.domain.ticket_status import TicketStatus
 from triage.ticketing.domain.triage_decision import TriageDecision
 
@@ -56,6 +60,10 @@ class Ticket:
     @property
     def tenant_id(self) -> TenantId:
         return self._submission.tenant_id
+
+    @property
+    def idempotency_key(self) -> IdempotencyKey:
+        return self._submission.idempotency_key
 
     @property
     def status(self) -> TicketStatus:

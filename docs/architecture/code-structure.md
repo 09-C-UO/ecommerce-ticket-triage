@@ -59,6 +59,8 @@ triage/
 ├── migrations/                       # Alembic, un dossier de versions par contexte
 ├── tests/                            # même arborescence que src/triage
 │   ├── ticketing/
+│   │   ├── builders.py               # objets de test prêts à l'emploi
+│   │   ├── fakes.py                  # adapters en mémoire des ports
 │   │   ├── unit/                     # domaine et application, fakes en mémoire, zéro I/O
 │   │   └── integration/              # Postgres et RabbitMQ réels via testcontainers
 │   ├── contracts/                    # compatibilité des événements publiés
@@ -136,11 +138,11 @@ class ReceiveTicket:
 
     async def __call__(self, submission: Submission) -> TicketId:
         async with self._unit_of_work as unit_of_work:
-            already_received_ticket = await unit_of_work.tickets.find_by_idempotency_key(
+            already_received_ticket_id = await unit_of_work.tickets.find_id_by_idempotency_key(
                 submission.tenant_id, submission.idempotency_key
             )
-            if already_received_ticket is not None:
-                return already_received_ticket.id
+            if already_received_ticket_id is not None:
+                return already_received_ticket_id
 
             ticket = Ticket.receive(
                 ticket_id=self._id_generator.new_ticket_id(),
@@ -154,5 +156,7 @@ class ReceiveTicket:
 ```
 
 Le cas d'usage reçoit `Submission`, un value object du domaine : `Ticket.receive` ne voit jamais un objet de la couche `application`, que le contrat de couches lui interdit d'importer. Le cas d'usage ne connaît ni SQLAlchemy ni RabbitMQ. Au commit, le Unit of Work collecte les événements enregistrés par les agrégats modifiés et les écrit dans l'outbox, dans la même transaction. En test unitaire, il reçoit un `InMemoryTicketingUnitOfWork` ; en production, `bootstrap.py` lui donne `SqlAlchemyTicketingUnitOfWork`.
+
+Pour un doublon, le cas d'usage ne cherche que l'identifiant du ticket déjà reçu : il n'a pas besoin de recharger l'agrégat. `RecordQualification` devra au contraire recharger un `Ticket` complet depuis la base. La reconstitution de l'agrégat sans repasser par `Ticket.receive`, qui enregistrerait un second `TicketReceived`, se décide avec la persistance.
 
 *Dernière revue : 2026-12-06*
