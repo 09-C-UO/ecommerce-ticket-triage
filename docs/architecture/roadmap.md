@@ -8,7 +8,7 @@ La résilience vient avant Kubernetes : un bug d'idempotence est plus simple à 
 
 | Jalon | Contenu | Critère de sortie | Version |
 | --- | --- | --- | --- |
-| J1 · Socle événementiel en Docker Compose | `ingest-api`, `qualification-worker` avec modèle simulé, RabbitMQ | Un ticket traverse tout le pipeline | 0.1.0 |
+| J1 · Socle événementiel en Docker Compose | `ingest-api`, `qualification-worker` avec modèle simulé, `ticketing-worker`, RabbitMQ | Un ticket reçu revient dans `ticketing` à l'état `QUALIFIED` | 0.1.0 |
 | J2 · Résilience | Outbox, idempotence, retries par paliers, DLQ et replay | 1 000 tickets sous panne : aucune perte, aucun doublon | 0.2.0 |
 | J3 · Kubernetes de base sur k3d | Charts Helm, probes, opérateurs Postgres et RabbitMQ, Job | Pipeline complet déployé par Helm | 0.3.0 |
 | J4 · Couche de décision | Gateway, cascade niveaux 1 à 3, budgets, dataset doré | Coût par ticket et précision mesurés sur le dataset | 0.4.0 |
@@ -30,5 +30,8 @@ Chaque décision prise a son ADR : voir l'[index des ADR](../adr/index.md).
 | Probabilités du niveau 1 | J4 | Vérifier si la version d'Ollama installée expose les logprobs ; sinon vote sur plusieurs échantillons, ou passage à vLLM |
 | Fournisseur génératif du niveau 3 | J4 | Un fournisseur principal et un second pour le repli |
 | Budgets par appel et par tenant | J4 | Valeurs à fixer une fois les coûts réels mesurés |
+| Échéances du watchdog par état | J2 | Durées à fixer pour `RECEIVED`, `QUALIFIED`, `AWAITING_REVIEW` et `DRAFT_REJECTED` |
+| Vie d'un incident | J6 | Rattacher un ticket à un incident déjà détecté ; fermer un incident |
+| Validation d'un remboursement | J6 | Publier la validation d'un brouillon si `reply` doit exécuter le remboursement |
 
 *Dernière revue : 2026-12-06*

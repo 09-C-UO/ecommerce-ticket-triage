@@ -20,7 +20,7 @@ class Question(BaseModel):
 
 class DecisionRequest(BaseModel):
     tenant_id: str
-    step: Literal["classify", "safety", "incident"]
+    step: Literal["classify", "safety", "draft", "agent_erp"]
     input: str
     questions: list[Question]
     max_level: int = 2
@@ -48,7 +48,7 @@ Chaque question part au niveau le moins cher. Si la confiance est sous le seuil 
 | 2 | Decisions API (`gpt-6-luna`) | Cloud | Natives | Cas ambigus |
 | 3 | LLM génératif (gamme intermédiaire ou haute) | Cloud | Aucune : sortie structurée | Rédaction des réponses, agent ERP, cas complexes |
 
-Le niveau 3 ne sert pas à classer : il est réservé au `responder`. Le niveau 0 exige un dataset étiqueté ; tant qu'il n'existe pas, la cascade démarre au niveau 1.
+Le niveau 3 ne sert pas à classer : il est réservé à `responder`. L'étape `incident` ne pose pas de question : elle passe par l'endpoint d'embedding de la [passerelle LLM](model-gateway.md). Le niveau 0 exige un dataset étiqueté ; tant qu'il n'existe pas, la cascade démarre au niveau 1.
 
 Le routage, les budgets et la protection des fournisseurs sont décrits dans [passerelle LLM](model-gateway.md).
 

@@ -42,8 +42,15 @@ Au sein d'un appel HTTP (fournisseur LLM, ERP), un retry court avec backoff expo
 ## Timeouts et backpressure
 
 - Chaque appel sortant a un timeout explicite ; aucun appel sans limite.
-- Une deadline par ticket voyage dans l'enveloppe : un message dont la deadline est dépassée part directement en escalade humaine.
 - Le prefetch RabbitMQ limite le travail en cours par pod ; KEDA ajoute des pods quand la file grossit.
+
+## Tickets bloqués
+
+En chorégraphie, personne ne voit un ticket dont l'événement est parti en DLQ. Le watchdog de `ticketing-worker` donne une échéance à chaque état non final du ticket ; la policy `WhenDeadlineIsMissedEscalateTicket` escalade le ticket quand elle est dépassée ([ADR 0015](../adr/0015-watchdog-for-stuck-tickets.md)).
+
+- Plusieurs réplicas se partagent les tickets en retard avec `SELECT … FOR UPDATE SKIP LOCKED`.
+- Un événement qui arrive après l'escalade est ignoré par la machine à états du ticket.
+- Les durées d'échéance par état sont fixées en J2.
 
 ## Chaos testing
 

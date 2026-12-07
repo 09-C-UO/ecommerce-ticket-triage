@@ -42,19 +42,21 @@ safety_cascade = DecisionCascade(
 | Aggregate + factory nommée | `Ticket.receive()`, `Qualification.start()`, `Reply.draft()` | Un objet ne peut exister que dans un état valide dès sa création |
 | Value Object auto-validé | `Probability`, `ConfidenceThreshold`, `UsdAmount`, `TenantId` | Une probabilité de 1.2 est refusée à la construction, une fois pour toutes |
 | Machine à états explicite | `TicketStatus`, `ReplyStatus`, `IncidentStatus` | Les transitions autorisées se lisent dans une seule table |
-| Domain Event | `TicketResponded`, `QualificationDecided` | Les agrégats enregistrent ce qui s'est passé ; le Unit of Work le publie via l'outbox |
+| Domain Event | `TicketResponded`, `ReplyApproved`, `QualificationDecided` | Les agrégats enregistrent ce qui s'est passé ; le Unit of Work le publie via l'outbox |
 | Domain Service | `PolicyEvaluator` | Une logique métier qui n'appartient à aucun agrégat |
 | Règles en données | `Policy` (YAML) évaluée par simpleeval, première règle qui correspond | Les règles changent sans redéploiement, avec versionnement et audit |
-| Réactions métier | `WhenTicketIsQualifiedDraftReply`, `WhenDeadlineIsMissedEscalateTicket` | Chaque « quand X, alors Y » est une classe nommée, trouvable par son nom |
+| Réactions métier | `WhenQualificationIsDecidedDraftReply`, `WhenDeadlineIsMissedEscalateTicket` | Chaque « quand X, alors Y » est une classe nommée, trouvable par son nom |
 
 La machine à états du ticket tient dans une seule table :
 
 ```python
 ALLOWED_NEXT_STATUSES: Final[dict[TicketStatus, frozenset[TicketStatus]]] = {
-    TicketStatus.RECEIVED: frozenset({TicketStatus.QUALIFIED}),
-    TicketStatus.QUALIFIED: frozenset({TicketStatus.AWAITING_REVIEW, TicketStatus.RESPONDED, TicketStatus.ESCALATED}),
-    TicketStatus.AWAITING_REVIEW: frozenset({TicketStatus.RESPONDED, TicketStatus.ESCALATED}),
-    TicketStatus.ESCALATED: frozenset({TicketStatus.RESPONDED}),
+    TicketStatus.RECEIVED: frozenset({TicketStatus.QUALIFIED, TicketStatus.ESCALATED}),
+    TicketStatus.QUALIFIED: frozenset({TicketStatus.REPLY_APPROVED, TicketStatus.AWAITING_REVIEW, TicketStatus.ESCALATED}),
+    TicketStatus.AWAITING_REVIEW: frozenset({TicketStatus.REPLY_APPROVED, TicketStatus.DRAFT_REJECTED, TicketStatus.ESCALATED}),
+    TicketStatus.DRAFT_REJECTED: frozenset({TicketStatus.AWAITING_REVIEW, TicketStatus.ESCALATED}),
+    TicketStatus.ESCALATED: frozenset({TicketStatus.REPLY_APPROVED}),
+    TicketStatus.REPLY_APPROVED: frozenset({TicketStatus.RESPONDED}),
     TicketStatus.RESPONDED: frozenset(),
 }
 ```
@@ -87,7 +89,7 @@ Une politique YAML est validée à son activation, pas à son évaluation : sch�
 | Idempotent Receiver | Table `processed_events` | Un message reçu deux fois n'est traité qu'une fois |
 | Envelope + Correlation Identifier | Enveloppe commune | Tracer un ticket de bout en bout |
 | Message Translator | `infrastructure/messaging/` de chaque contexte | Les événements de domaine évoluent sans casser les contrats publiés |
-| Claim Check | `ticket.received` porte un identifiant, pas le corps | Les données personnelles ne circulent pas dans le broker |
+| Claim Check, réduit au texte original | Le sujet et le corps originaux restent dans `ticketing` ; les événements portent le texte masqué | Les données personnelles ne circulent pas dans le broker |
 | Competing Consumers | Réplicas des workers sous KEDA | Absorber la charge en ajoutant des pods |
 | Dead Letter Channel + retry par paliers | Files `.retry.*` et `.dlq` | Séparer l'erreur passagère de l'erreur définitive |
 | Circuit Breaker, Bulkhead, Timeout, Token Bucket | Gateway et client ERP | Une dépendance lente ou en panne ne fait pas tomber le reste |
@@ -108,7 +110,7 @@ Une politique YAML est validée à son activation, pas à son évaluation : sch�
 | Event Sourcing | Coût de complexité très élevé ; l'audit est déjà couvert par le journal des décisions et les événements |
 | Command Bus, Mediator | Un appel direct au cas d'usage suffit ; un bus cache le flux au lecteur |
 | Repository générique `Repository[T]` | Chaque repository expose des méthodes métier, pas un CRUD universel |
-| State pattern du GoF (une classe par état) | Pour cinq états, une table de transitions se lit mieux que cinq classes |
+| State pattern du GoF (une classe par état) | Pour sept états, une table de transitions se lit mieux que cinq classes |
 | Specification en code | Les conditions vivent dans les politiques YAML ; à introduire seulement si des conditions se combinent dans le code |
 | Classes Validator | Elles sortent les règles des objets censés les garantir |
 | Null Object | La composition le rend inutile : un décorateur absent ne coûte rien |

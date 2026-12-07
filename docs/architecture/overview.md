@@ -8,7 +8,7 @@ Le choix du domaine e-commerce est tracé dans l'[ADR 0002](../adr/0002-e-commer
 
 - Classer chaque ticket : catégorie, urgence, sentiment, entités, signaux de risque (client VIP, tentative de prompt injection).
 - Décider de l'action de façon auditable : réponse automatique, brouillon validé par un agent, ou escalade.
-- Détecter les incidents : un pic de tickets similaires déclenche une alerte et regroupe les tickets sous un ticket parent.
+- Détecter les incidents : un pic de tickets similaires ouvre un incident, auquel chaque ticket du groupe est rattaché.
 - Mesurer et plafonner le coût par ticket, par tenant et par étape.
 
 ## Objectifs d'apprentissage

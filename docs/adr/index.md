@@ -15,5 +15,12 @@ Chaque fichier de ce dossier capture une décision structurante, son contexte et
 | [0009](0009-k3d-then-k3s.md) | Démarrer sur k3d en local, puis k3s sur VPS | Accepté | 2026-12-06 |
 | [0010](0010-python-3-13.md) | Utiliser Python 3.13 | Accepté | 2026-12-06 |
 | [0011](0011-docs-as-code-markdown-mermaid.md) | Documentation en Markdown et Mermaid, sans site pour l'instant | Accepté | 2026-12-06 |
+| [0012](0012-redact-personal-data-at-reception.md) | Masquer les données personnelles à la réception, dans `ticketing` | Accepté | 2026-12-06 |
+| [0013](0013-ticketing-delivers-replies.md) | Confier l'envoi des réponses au client à `ticketing` | Accepté | 2026-12-06 |
+| [0014](0014-integration-event-naming.md) | Nommer un événement d'après son agrégat producteur, le publier seulement s'il a un consommateur | Accepté | 2026-12-06 |
+| [0015](0015-watchdog-for-stuck-tickets.md) | Détecter les tickets bloqués avec un watchdog unique dans `ticketing` | Accepté | 2026-12-06 |
+| [0016](0016-embeddings-through-gateway.md) | Calculer les embeddings des tickets dans `decision-gateway` | Accepté | 2026-12-06 |
+| [0017](0017-ticketing-worker.md) | Ajouter le déployable `ticketing-worker` | Accepté | 2026-12-06 |
+| [0018](0018-review-inside-ticket.md) | Faire de la validation d'un brouillon une entité de `Ticket` | Accepté | 2026-12-06 |
 
 Les décisions encore ouvertes sont listées dans la [feuille de route](../architecture/roadmap.md).

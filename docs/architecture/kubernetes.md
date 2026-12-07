@@ -9,6 +9,7 @@ Le projet démarre sur k3d (k3s dans Docker) en local, puis passe sur k3s instal
 | `ingest-api`, `backoffice-api` | Deployment, Service, Ingress (Traefik, fourni par k3s), PodDisruptionBudget | HPA sur le CPU |
 | `decision-gateway` | Deployment, Service interne | HPA sur le CPU |
 | `qualification-worker`, `responder`, `incident-detector` | Deployment sans Service | KEDA sur la longueur de leur file RabbitMQ, jusqu'à zéro réplica |
+| `ticketing-worker` | Deployment sans Service | KEDA sur la longueur de sa file, au moins un réplica pour le watchdog |
 | `outbox-relay` | Deployment, 1 réplica ou plusieurs grâce à `SKIP LOCKED` | fixe |
 | Postgres | Opérateur CloudNativePG (Cluster, sauvegardes) | fixe |
 | RabbitMQ | Opérateur RabbitMQ Cluster | fixe |

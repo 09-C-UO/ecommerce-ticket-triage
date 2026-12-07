@@ -19,7 +19,7 @@ L'enveloppe est validée par Pydantic et versionnée par `type` + `version`.
 ```json
 {
   "event_id": "0193b7c2-…",
-  "type": "ticket.qualified",
+  "type": "qualification.decided",
   "version": 1,
   "occurred_at": "2026-12-06T09:12:44Z",
   "tenant_id": "acme",
@@ -37,41 +37,40 @@ L'enveloppe est validée par Pydantic et versionnée par `type` + `version`.
 
 ## Catalogue des événements
 
-| Type | Émis par | Payload principal |
-| --- | --- | --- |
-| `ticket.received` | `ingest-api` | canal, sujet, identifiant du corps, métadonnées client |
-| `ticket.qualified` | `qualification-worker` | catégorie + probabilités, urgence (score), prédicats (VIP, injection, sentiment négatif), action (`auto_reply`, `draft_for_review`, `escalate`), règle déclenchée, version de politique, niveau de cascade, coût |
-| `ticket.awaiting_review` | `responder` | brouillon, sources consultées |
-| `ticket.reviewed` | `backoffice-api` | brouillon validé ou modifié, agent |
-| `ticket.responded` | `responder` | réponse envoyée, canal |
-| `feedback.recorded` | `backoffice-api` | qualification corrigée par l'agent |
-| `incident.detected` | `incident-detector` | identifiant de cluster, tickets regroupés, fenêtre temporelle |
-| `llm.call.recorded` | `decision-gateway` | étape, fournisseur, modèle, tokens, coût, latence, cache hit |
+Les six événements publiés, leurs producteurs, leurs consommateurs et leurs champs sont décrits dans le [catalogue des événements](../event-catalog.md). Un fait sans consommateur dans un autre contexte reste un événement de domaine interne ([ADR 0014](../adr/0014-integration-event-naming.md)).
 
-## Cycle de vie d'un ticket
+## Cycle de vie du ticket
 
-États du ticket et transitions autorisées.
+États du ticket et transitions autorisées, tenus par l'agrégat `Ticket` dans `ticketing` :
 
 ```mermaid
 stateDiagram-v2
     [*] --> RECEIVED
-    RECEIVED --> QUALIFIED
-    QUALIFIED --> RESPONDED: auto_reply
-    QUALIFIED --> AWAITING_REVIEW: draft_for_review
-    QUALIFIED --> ESCALATED: escalate
-    AWAITING_REVIEW --> RESPONDED: brouillon validé
-    AWAITING_REVIEW --> ESCALATED
-    ESCALATED --> RESPONDED: réponse d'un agent
+    RECEIVED --> QUALIFIED: qualification.decided
+    RECEIVED --> ESCALATED: échéance dépassée
+    QUALIFIED --> REPLY_APPROVED: brouillon en auto_reply
+    QUALIFIED --> AWAITING_REVIEW: brouillon en draft_for_review
+    QUALIFIED --> ESCALATED: escalate ou échéance dépassée
+    AWAITING_REVIEW --> REPLY_APPROVED: brouillon validé
+    AWAITING_REVIEW --> DRAFT_REJECTED: premier refus
+    AWAITING_REVIEW --> ESCALATED: deuxième refus ou échéance dépassée
+    DRAFT_REJECTED --> AWAITING_REVIEW: second brouillon
+    DRAFT_REJECTED --> ESCALATED: échéance dépassée
+    ESCALATED --> REPLY_APPROVED: réponse écrite par un agent
+    REPLY_APPROVED --> RESPONDED: réponse envoyée
     RESPONDED --> [*]
 ```
 
-Un ticket part de `RECEIVED` et finit toujours en `RESPONDED` ; l'action choisie à la qualification décide du chemin.
+Lecture : un ticket part de `RECEIVED` et finit toujours en `RESPONDED` ; tous les chemins passent par `REPLY_APPROVED`, puis `ticketing` envoie la réponse. Le diagramme compte 14 transitions. Légende : un rectangle est un état, une flèche une transition libellée par son déclencheur.
 
-- `received` : le ticket est enregistré et l'événement part via l'outbox.
-- `qualified` : les réponses aux questions et l'action choisie sont enregistrées ensemble, dans une seule transaction.
-- `auto_reply` : passage direct à `responded`.
-- `draft_for_review` : passage par `awaiting_review`, puis `reviewed`, puis `responded`.
-- `escalate` : le ticket va dans la file prioritaire d'un agent humain, sans brouillon automatique.
-- `responded` : état final, la réponse est envoyée.
+- `RECEIVED` : le ticket est masqué, enregistré, et `ticket.received` part via l'outbox.
+- `QUALIFIED` : la qualification est enregistrée ; le ticket attend un brouillon. L'action `escalate` passe directement à `ESCALATED`.
+- `AWAITING_REVIEW` : un brouillon attend la décision d'un agent.
+- `DRAFT_REJECTED` : le premier brouillon a été refusé ; `reply` en rédige un second. Un deuxième refus escalade le ticket.
+- `ESCALATED` : le ticket est dans la file prioritaire, l'agent écrit lui-même la réponse.
+- `REPLY_APPROVED` : la réponse est prête. `ReplyApproved` part par l'outbox de `ticketing` sur la clé privée `ticketing.internal.reply_approved` ; `ticketing-worker` le consomme, réinjecte les valeurs masquées et envoie la réponse.
+- `RESPONDED` : état final, la réponse est envoyée.
+
+Les états `RECEIVED`, `QUALIFIED`, `AWAITING_REVIEW` et `DRAFT_REJECTED` ont une échéance surveillée par le watchdog ([ADR 0015](../adr/0015-watchdog-for-stuck-tickets.md)). Un envoi en échec en `REPLY_APPROVED` suit les retries par paliers, puis finit dans la DLQ de `ticketing-worker`, avec une alerte pour l'administrateur. Un événement qui arrive sur un ticket déjà passé à un état ultérieur, comme un `qualification.decided` tardif sur un ticket escaladé, est ignoré.
 
 *Dernière revue : 2026-12-06*

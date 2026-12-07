@@ -8,7 +8,8 @@ Ces pages expliquent comment `triage` est construit et pourquoi. Les décisions 
 2. [Contexte (C4 niveau 1)](context.md) : le système, ses utilisateurs et ses systèmes externes.
 3. [Conteneurs (C4 niveau 2)](containers.md) : les déployables et leurs échanges.
 4. [Modèle du domaine](domain-model.md) : bounded contexts, context map, agrégats.
-5. [Flux événementiel](event-flow.md) : broker, enveloppe, catalogue des événements, cycle de vie du ticket.
+5. [Flux événementiel](event-flow.md) : broker, enveloppe, cycle de vie du ticket.
+6. [Event Storming](event-storming.md) : chronologie d'un ticket, commandes, policies et hot spots.
 
 ## Comprendre une partie
 

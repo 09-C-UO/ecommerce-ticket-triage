@@ -12,6 +12,7 @@ Une table de routage, versionnée en base, associe chaque étape à sa cascade e
 | `safety` | niveaux 1 → 2 | Escalade humaine systématique | à définir |
 | `draft` | niveau 3, gamme intermédiaire | Second fournisseur génératif | à définir |
 | `agent_erp` | niveau 3, gamme haute | Escalade humaine | à définir |
+| `incident` | endpoint d'embedding, même modèle que le niveau 0 | Retry par paliers dans `incident-detector` | à définir |
 
 Le repli privilégie la sûreté : quand la qualité baisse, plus de tickets passent par un humain, jamais l'inverse.
 
@@ -27,6 +28,10 @@ Le repli privilégie la sûreté : quand la qualité baisse, plus de tickets pas
 - À 80 % du budget : `max_level` baisse d'un cran pour l'étape concernée.
 - À 100 % : plus d'appel cloud. La cascade s'arrête au niveau local et les tickets incertains passent en validation humaine.
 
+## Embeddings
+
+Un endpoint dédié, distinct de l'API de questions, calcule l'embedding d'un texte masqué pour `incident-detector` ([ADR 0016](../adr/0016-embeddings-through-gateway.md)). Il utilise le même modèle que le niveau 0 et le cache sémantique : une seule version de modèle à suivre.
+
 ## Cache sémantique
 
 Avant tout appel, l'embedding de l'entrée est comparé aux entrées récentes du même tenant et de la même étape. Au-dessus d'un seuil de similarité, la réponse en cache est réutilisée.
@@ -35,7 +40,7 @@ Le cache est désactivé pour `safety` : une injection légèrement modifiée ne
 
 ## Comptabilité
 
-Chaque appel produit une ligne `llm_calls` et un événement `llm.call.recorded` : tenant, ticket, étape, niveau, fournisseur, modèle, tokens d'entrée et de sortie, tokens en cache, coût calculé, latence, cache hit.
+Chaque appel produit une ligne `llm_calls` et des métriques Prometheus : tenant, ticket, étape, niveau, fournisseur, modèle, tokens d'entrée et de sortie, tokens en cache, coût calculé, latence, cache hit.
 
 Les tarifs sont stockés dans une table `model_prices` datée, jamais en dur dans le code. Le coût du niveau local est estimé à partir de la consommation électrique et du temps GPU, pour comparer self-hosted et cloud.
 

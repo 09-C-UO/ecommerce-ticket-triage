@@ -5,7 +5,7 @@ Trois questions doivent avoir une réponse chiffrée à tout moment : le systèm
 ## Signaux techniques
 
 - Logs JSON via structlog, avec `correlation_id`, `ticket_id` et `tenant_id` sur chaque ligne.
-- Traces OpenTelemetry propagées dans les en-têtes RabbitMQ : un ticket se suit de `ingest-api` à `responder` dans une seule trace (Tempo ou Jaeger).
+- Traces OpenTelemetry propagées dans les en-têtes RabbitMQ : un ticket se suit de `ingest-api` à l'envoi par `ticketing-worker` dans une seule trace (Tempo ou Jaeger).
 - Métriques Prometheus : profondeur des files et des DLQ, taux de retry, état des circuit breakers, latence par étape, délai de bout en bout par ticket.
 - Tableaux Grafana et alertes : DLQ non vide, circuit ouvert plus de 5 minutes, file qui grossit sans que KEDA suive.
 

@@ -4,9 +4,9 @@ Un ticket est une entrée non fiable écrite par un inconnu : il peut contenir d
 
 ## Données personnelles
 
-- `qualification-worker` masque emails, téléphones, IBAN et noms avec Presidio avant tout appel à un fournisseur cloud ; le corps original reste dans `ticketing.tickets`.
-- Les fournisseurs locaux (niveaux 0 et 1) peuvent recevoir le texte original ; les niveaux cloud reçoivent uniquement `body_redacted`.
-- `responder` réinjecte les vraies valeurs dans la réponse finale à partir d'une table de correspondance propre au ticket.
+- `ingest-api` masque emails, téléphones, IBAN et noms dès la réception : expressions régulières en J1, Presidio en J6. Le sujet et le corps originaux restent dans `ticketing.tickets` ([ADR 0012](../adr/0012-redact-personal-data-at-reception.md)).
+- Seuls `subject_redacted` et `body_redacted` circulent dans les événements ; tous les niveaux de la cascade, locaux comme cloud, reçoivent le texte masqué.
+- `ticketing-worker` réinjecte les vraies valeurs dans la réponse avant l'envoi, à partir de la table `redactions` propre au ticket ([ADR 0013](../adr/0013-ticketing-delivers-replies.md)).
 
 ## Prompt injection
 
@@ -25,7 +25,7 @@ Un ticket est une entrée non fiable écrite par un inconnu : il peut contenir d
 
 - Clés de fournisseurs dans des `Secret` Kubernetes, chiffrés dans Git avec Sealed Secrets ; jamais dans les images ni les ConfigMaps.
 - Seul `decision-gateway` reçoit les clés des fournisseurs LLM.
-- NetworkPolicy en refus par défaut : seul `decision-gateway` sort vers Internet, seul `responder` parle à `fake-erp`, chaque service n'atteint que son propre schéma Postgres via un utilisateur dédié.
+- NetworkPolicy en refus par défaut : seul `decision-gateway` sort vers Internet, seul `responder` parle à `fake-erp`, seul `ticketing-worker` parle au serveur de messagerie, chaque service n'atteint que son propre schéma Postgres via un utilisateur dédié.
 - `backoffice-api` protégé par JWT avec rôles (`agent`, `admin`) ; le replay de DLQ est réservé à `admin`.
 
 *Dernière revue : 2026-12-06*

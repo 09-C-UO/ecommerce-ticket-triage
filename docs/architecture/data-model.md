@@ -6,13 +6,14 @@ Une seule instance Postgres 16 avec l'extension pgvector, un schéma par bounded
 
 | Schéma | Table | Agrégat ou rôle | Colonnes clés |
 | --- | --- | --- | --- |
-| `ticketing` | `tickets` | `Ticket` | `id`, `tenant_id`, `channel`, `subject`, `body`, `body_redacted`, `status`, `version`, `idempotency_key` (unique par tenant), `received_at` |
-| `ticketing` | `reviews` | `Review` | `ticket_id`, `agent_id`, `outcome`, `edited_draft`, `reviewed_at` |
+| `ticketing` | `tickets` | `Ticket` | `id`, `tenant_id`, `channel`, `subject`, `subject_redacted`, `body`, `body_redacted`, `status`, `status_deadline_at`, `draft_rejection_count`, `incident_id`, `final_reply`, `sent_at`, `send_idempotency_key`, `version`, `idempotency_key` (unique par tenant), `received_at` |
+| `ticketing` | `reviews` | Entité de `Ticket` | `ticket_id`, `draft_number`, `agent_id`, `outcome` (`approved`, `rejected`), `reason`, `edited_draft`, `reviewed_at` |
+| `ticketing` | `redactions` | Entité de `Ticket` | `ticket_id`, `placeholder`, `original_value` |
 | `ticketing` | `feedback` | Corrections des agents | `ticket_id`, `question_name`, `predicted`, `corrected`, `agent_id` |
 | `ticketing` | `tenants` | Module générique | `id`, `name`, `api_key_hash`, `tier` |
 | `qualification` | `qualifications` | `Qualification` | `ticket_id`, `answers` (JSONB), `max_level_used`, `action`, `rule_name`, `policy_version`, `version`, `decided_at` |
 | `qualification` | `policies` | `Policy` | `tenant_id`, `version`, `rules` (YAML), `is_active` |
-| `reply` | `replies` | `Reply` | `ticket_id`, `draft`, `final_text`, `status`, `version`, `sent_at`, `send_idempotency_key` |
+| `reply` | `replies` | `Reply` | `ticket_id`, `draft_number`, `draft_redacted`, `rejection_reason`, `status`, `version` |
 | `incident` | `incidents` | `Incident` | `id`, `tenant_id`, `centroid` (vector), `ticket_ids`, `window_start`, `status` |
 | `incident` | `ticket_embeddings` | Données de travail | `ticket_id`, `tenant_id`, `embedding` (vector), `created_at` |
 | `model_gateway` | `budgets` | `Budget` | `tenant_id`, `step`, `month`, `limit_usd`, `spent_usd` |
@@ -24,6 +25,8 @@ Une seule instance Postgres 16 avec l'extension pgvector, un schéma par bounded
 | chaque schéma | `processed_events` | Technique | `consumer`, `event_id`, `processed_at` (clé primaire sur les deux premières) |
 
 La colonne `version` des agrégats sert au verrou optimiste et à ignorer les événements arrivés dans le désordre.
+
+Les valeurs originales masquées à la réception vivent seulement dans `ticketing` : `tickets.subject`, `tickets.body` et `redactions`. `ticketing-worker` s'en sert pour réinjecter les vraies valeurs dans la réponse avant l'envoi ([ADR 0012](../adr/0012-redact-personal-data-at-reception.md)).
 
 Le dataset doré d'évaluation vit hors de la base de production, en fichiers versionnés dans le dépôt (`eval/golden/*.jsonl`).
 

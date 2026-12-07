@@ -10,7 +10,7 @@ Une page a un seul type. Une page qui mélange deux types se coupe en deux pages
 | --- | --- | --- |
 | Comprendre comment et pourquoi | Explication | `docs/architecture/` |
 | Connaître la raison d'un choix | ADR | `docs/adr/` |
-| Trouver un fait exact | Référence | `docs/glossary.md`, catalogue des événements |
+| Trouver un fait exact | Référence | `docs/glossary.md`, `docs/event-catalog.md` |
 | Résoudre un problème précis | Guide pratique, runbook | `docs/runbooks/` (à partir de J2) |
 | Démarrer sur le projet | README | `README.md` à la racine |
 

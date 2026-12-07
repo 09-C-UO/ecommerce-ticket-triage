@@ -24,7 +24,7 @@ Ordres de grandeur, à mesurer au jalon J3.
 | Postgres | 0.3–0.5 Go | oui |
 | RabbitMQ | 0.3–0.5 Go | oui |
 | Redis | moins de 0.1 Go | oui |
-| 6 déployables applicatifs + `outbox-relay` + `fake-erp` | 1–1.5 Go | oui |
+| 7 déployables applicatifs + `outbox-relay` + `fake-erp` | 1–1.5 Go | oui |
 | Niveau 0 (scikit-learn) | 0.2–0.4 Go | oui |
 | Prometheus + Grafana + Loki + Tempo | 1.5–2 Go | profil observability |
 | Langfuse (avec ses dépendances) | 1.5–2.5 Go | profil llmops |

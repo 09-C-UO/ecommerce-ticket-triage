@@ -17,7 +17,7 @@ Un changement est terminé quand toutes les cases qui le concernent sont cochée
 - [ ] Une décision structurante a son ADR (règle des trois questions sur cinq, voir [ADR-0001](docs/adr/0001-record-architecture-decisions.md)).
 - [ ] Un conteneur, un système externe ou une relation a changé : les diagrammes C4 sont à jour.
 - [ ] Un nouveau terme métier apparaît : il est dans le [glossaire](docs/glossary.md).
-- [ ] Un événement change : le catalogue du [flux événementiel](docs/architecture/event-flow.md) est à jour.
+- [ ] Un événement change : le [catalogue des événements](docs/event-catalog.md) est à jour.
 - [ ] Une alerte ou une procédure d'exploitation apparaît : son runbook existe (à partir de J2).
 - [ ] Un changement visible par l'utilisateur est noté dans `CHANGELOG.md`, section `[Unreleased]`.
 - [ ] Le diff de documentation a été relu une fois rendu sur GitHub, flèches des diagrammes comptées.

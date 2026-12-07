@@ -32,7 +32,7 @@ triage/
 │   ├── ticketing/
 │   │   ├── domain/
 │   │   │   ├── ticket.py             # agrégat Ticket et son cycle de vie
-│   │   │   ├── review.py             # agrégat Review
+│   │   │   ├── review.py             # entité Review, validation d'un brouillon
 │   │   │   ├── ticket_status.py
 │   │   │   ├── events.py             # événements de domaine
 │   │   │   └── errors.py
@@ -40,14 +40,15 @@ triage/
 │   │   │   ├── ports.py              # TicketRepository, UnitOfWork, Clock
 │   │   │   ├── receive_ticket.py     # un fichier par cas d'usage
 │   │   │   ├── record_qualification.py
-│   │   │   └── approve_draft.py
+│   │   │   ├── approve_draft.py
+│   │   │   └── send_reply.py
 │   │   ├── infrastructure/
 │   │   │   ├── persistence/          # tables, repositories, unit_of_work
 │   │   │   └── messaging/            # traducteur domaine vers contrats
 │   │   └── entrypoints/
 │   │       ├── ingest_http/          # déployable ingest-api : app, routes, bootstrap
 │   │       ├── backoffice_http/      # déployable backoffice-api
-│   │       └── lifecycle_consumer/   # suit qualified, responded, incident.detected
+│   │       └── ticketing_worker/     # déployable ticketing-worker : consumer, envoi, watchdog
 │   ├── qualification/                # même découpage ; domain/ contient policy_evaluator.py
 │   ├── reply/                        # infrastructure/erp/ = Anti-Corruption Layer
 │   ├── incident/
@@ -96,7 +97,7 @@ Chaque déployable a son `bootstrap.py` dans son dossier `entrypoints/`. C'est l
 
 | Principe | Application concrète |
 | --- | --- |
-| Responsabilité unique | Un handler par cas d'usage (`SubmitTicket`, `ClassifyTicket`, `DecideAction`) ; le router HTTP ne fait que traduire |
+| Responsabilité unique | Un handler par cas d'usage (`ReceiveTicket`, `QualifyTicket`, `SendReply`) ; le router HTTP ne fait que traduire |
 | Ouvert / fermé | Ajouter un fournisseur = ajouter une classe qui implémente `DecisionProvider`, sans toucher à la cascade |
 | Substitution de Liskov | Une suite de tests de contrat commune tourne contre chaque fournisseur et chaque repository (fake en mémoire et SQLAlchemy) |
 | Ségrégation des interfaces | Ports petits et spécialisés : `TicketRepository`, `EventPublisher`, `Clock`, `IdGenerator`, plutôt qu'un service « base de données » générique |
