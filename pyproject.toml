@@ -19,6 +19,8 @@ ingest-api = [
 ]
 qualification-worker = [
     "aio-pika>=10.2.3",
+    "pyyaml>=6.0.4",
+    "simpleeval>=1.0.8",
 ]
 ticketing-worker = [
     "aio-pika>=10.2.3",
@@ -38,6 +40,7 @@ dev = [
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12.20261206",
 ]
 
 [tool.ruff]
@@ -80,6 +83,11 @@ files = ["src", "tests"]
 explicit_package_bases = true
 mypy_path = "src"
 
+[[tool.mypy.overrides]]
+# simpleeval ships a single module without py.typed.
+module = ["simpleeval"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Lets tests import shared fakes and builders as tests.<context>.<module>.
@@ -105,7 +113,9 @@ modules = ["triage.ticketing", "triage.qualification"]
 name = "Domain and application import no framework"
 type = "forbidden"
 source_modules = ["triage.*.domain", "triage.*.application"]
-forbidden_modules = ["pydantic", "sqlalchemy", "fastapi", "aio_pika", "httpx"]
+forbidden_modules = [
+    "pydantic", "sqlalchemy", "fastapi", "aio_pika", "httpx", "simpleeval", "yaml",
+]
 
 [[tool.importlinter.contracts]]
 name = "Platform knows no bounded context"

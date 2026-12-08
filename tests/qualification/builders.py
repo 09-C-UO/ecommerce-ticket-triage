@@ -1,7 +1,12 @@
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from triage.qualification.domain.answers import CascadeLevel, PredicateAnswer
+from triage.qualification.domain.answers import (
+    CascadeLevel,
+    ChoiceAnswer,
+    PredicateAnswer,
+    ScoreAnswer,
+)
 from triage.qualification.domain.policy import AppliedRule, Condition, Policy, Rule
 from triage.qualification.domain.qualification import Qualification
 from triage.qualification.domain.redacted_message import RedactedMessage
@@ -18,6 +23,28 @@ def a_predicate_answer(
     return PredicateAnswer(
         name=name,
         probability=probability,
+        confidence=0.95,
+        level=CascadeLevel(1),
+        provider="simulated",
+    )
+
+
+def a_choice_answer(
+    *, name: str = "category", choice: str = "order_status", confidence: float = 0.95
+) -> ChoiceAnswer:
+    return ChoiceAnswer(
+        name=name,
+        choice=choice,
+        confidence=confidence,
+        level=CascadeLevel(1),
+        provider="simulated",
+    )
+
+
+def a_score_answer(*, name: str = "urgency", score: float = 0.5) -> ScoreAnswer:
+    return ScoreAnswer(
+        name=name,
+        score=score,
         confidence=0.95,
         level=CascadeLevel(1),
         provider="simulated",

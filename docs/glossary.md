@@ -10,6 +10,7 @@ Chaque terme métier a un seul nom dans le code et un seul sens dans tout le pro
 | Qualification | `Qualification` | Réponses aux questions sur un ticket et décision de tri |
 | Politique | `Policy` | Ensemble versionné de règles d'un tenant |
 | Décision de tri | `TriageDecision` | Traitement choisi pour un ticket par la politique du tenant : réponse automatique, brouillon à valider ou escalade |
+| Règle par défaut | `CATCH_ALL_CONDITION` | Dernière règle d'une politique, de condition `"True"` : une règle s'applique toujours |
 | Règle appliquée | `AppliedRule` | Règle de la politique qui a pris la décision de tri, avec la version de la politique |
 | Réponse automatique | `TriageDecision.AUTO_REPLY` | Réponse envoyée sans intervention humaine |
 | Brouillon à valider | `TriageDecision.DRAFT_FOR_REVIEW` | Réponse proposée, envoyée après validation d'un agent |

@@ -1,6 +1,6 @@
 # 0006. Écrire les politiques en YAML, évaluées avec simpleeval
 
-- Statut : Accepté
+- Statut : Remplacé par ADR-0020
 - Date : 2026-12-06
 
 ## Contexte et problème

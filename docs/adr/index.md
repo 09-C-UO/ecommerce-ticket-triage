@@ -9,7 +9,7 @@ Chaque fichier de ce dossier capture une décision structurante, son contexte et
 | [0003](0003-rabbitmq-broker.md) | Utiliser RabbitMQ comme broker de messages | Accepté | 2026-12-06 |
 | [0004](0004-aio-pika-client.md) | Utiliser aio-pika comme client RabbitMQ | Accepté | 2026-12-06 |
 | [0005](0005-separate-outbox-relay.md) | Faire tourner le relais d'outbox dans un processus séparé | Accepté | 2026-12-06 |
-| [0006](0006-yaml-rules-with-simpleeval.md) | Écrire les politiques en YAML, évaluées avec simpleeval | Accepté | 2026-12-06 |
+| [0006](0006-yaml-rules-with-simpleeval.md) | Écrire les politiques en YAML, évaluées avec simpleeval | Remplacé par ADR-0020 | 2026-12-06 |
 | [0007](0007-modular-monorepo.md) | Organiser le code en monorepo modulaire | Accepté | 2026-12-06 |
 | [0008](0008-qualification-worker.md) | Réunir classification et décision dans `qualification-worker` | Accepté | 2026-12-06 |
 | [0009](0009-k3d-then-k3s.md) | Démarrer sur k3d en local, puis k3s sur VPS | Accepté | 2026-12-06 |
@@ -23,5 +23,6 @@ Chaque fichier de ce dossier capture une décision structurante, son contexte et
 | [0017](0017-ticketing-worker.md) | Ajouter le déployable `ticketing-worker` | Accepté | 2026-12-06 |
 | [0018](0018-review-inside-ticket.md) | Faire de la validation d'un brouillon une entité de `Ticket` | Accepté | 2026-12-06 |
 | [0019](0019-postgres-role-and-schema-per-context.md) | Isoler chaque contexte dans Postgres par un rôle et un schéma, créés hors d'Alembic | Accepté | 2026-12-07 |
+| [0020](0020-expose-answer-confidence-to-rules.md) | Exposer la confiance des réponses aux règles des politiques | Accepté | 2026-12-08 |
 
 Les décisions encore ouvertes sont listées dans la [feuille de route](../architecture/roadmap.md).

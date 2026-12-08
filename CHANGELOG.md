@@ -25,6 +25,8 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - Masqueur `RegexPersonalDataRedactor` : emails, téléphones et IBAN remplacés par des marqueurs, une même valeur gardant le même marqueur.
 - Politique d'un tenant dans le contexte `qualification` : réponses typées du modèle (`PredicateAnswer`, `ChoiceAnswer`, `ScoreAnswer`), règles appliquées dans l'ordre par `Policy.apply`, la première qui correspond donne la règle appliquée (`AppliedRule`).
 - Agrégat `Qualification` du contexte `qualification` : `Qualification.start()` puis `decide()`, qui enregistre l'événement de domaine `QualificationDecided` avec le texte masqué, les réponses et la règle appliquée ; une qualification décidée ne peut pas l'être une seconde fois (`QualificationAlreadyDecided`).
+- Compilation d'une politique YAML (`compile_policy`) avec simpleeval : quatre noms exposés (`predicate`, `choice`, `score`, `confidence`), aucune fonction ; syntaxe, noms, schéma et règle par défaut vérifiés au chargement.
+- ADR 0020 : la confiance des réponses est exposée aux règles ; il remplace l'ADR 0006.
 
 ### Changed
 

@@ -54,11 +54,11 @@ Le routage, les budgets et la protection des fournisseurs sont décrits dans [pa
 
 ## Moteur de règles
 
-Les politiques sont stockées par tenant et versionnées. Chaque décision enregistre la règle et la version appliquées. Le choix de YAML et de simpleeval est tracé dans l'[ADR 0006](../adr/0006-yaml-rules-with-simpleeval.md).
+Les politiques sont stockées par tenant et versionnées. Chaque décision enregistre la règle et la version appliquées. Le choix de YAML et de simpleeval est tracé dans l'[ADR 0006](../adr/0006-yaml-rules-with-simpleeval.md), les noms exposés aux expressions dans l'[ADR 0020](../adr/0020-expose-answer-confidence-to-rules.md).
+
+Le document YAML ne contient que les règles : le tenant et la version sont des colonnes de la table `policies` (voir [modèle de données](data-model.md)).
 
 ```yaml
-tenant: acme
-version: 7
 rules:
   - name: injection_suspected
     when: "predicate.prompt_injection >= 0.5"
@@ -67,16 +67,23 @@ rules:
     when: "predicate.vip >= 0.8 or predicate.negative_sentiment >= 0.85"
     triage_decision: escalate
   - name: simple_and_sure
-    when: "choice.category in ['password_reset', 'order_status'] and choice.confidence >= 0.9"
+    when: "choice.category in ['password_reset', 'order_status'] and confidence.category >= 0.9"
     triage_decision: auto_reply
   - name: default
-    when: "true"
+    when: "True"
     triage_decision: draft_for_review
 ```
 
-Les règles sont évaluées dans l'ordre avec simpleeval : la première qui correspond gagne. Seuls les noms `predicate`, `choice` et `score` sont exposés aux expressions.
+Les règles sont évaluées dans l'ordre avec simpleeval : la première qui correspond gagne. Quatre noms sont exposés aux expressions, et aucune fonction :
 
-L'ordre d'évaluation est une règle métier : il vit dans le domaine, dans `Policy.apply`, qui ne voit que des conditions Python. L'infrastructure compile chaque `when` en condition au chargement de la politique : le domaine ignore YAML et simpleeval.
+- `predicate.<question>` : probabilité d'une réponse `predicate` ;
+- `choice.<question>` : valeur choisie d'une réponse `choice` ;
+- `score.<question>` : score d'une réponse `score` ;
+- `confidence.<question>` : confiance de la réponse, quel que soit son type.
+
+Le nom d'une question est donc unique dans une requête. Une condition rend un booléen ; la dernière règle d'une politique est la règle par défaut, de condition `"True"`, entre guillemets pour que YAML la lise comme une chaîne.
+
+L'ordre d'évaluation est une règle métier : il vit dans le domaine, dans `Policy.apply`, qui ne voit que des conditions Python. L'infrastructure compile chaque `when` en condition au chargement de la politique (`compile_policy`) : le domaine ignore YAML et simpleeval. La compilation rejette une syntaxe invalide, un nom non exposé, une clé inconnue et une politique sans règle par défaut. Une réponse absente lue par une condition fait échouer l'évaluation.
 
 Les seuils viennent de la calibration sur le dataset doré (voir [observabilité et évaluation](observability.md)). Ils pèsent le coût d'une mauvaise réponse automatique contre celui d'une validation humaine inutile.
 
