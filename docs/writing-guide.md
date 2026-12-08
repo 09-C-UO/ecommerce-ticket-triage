@@ -42,7 +42,7 @@ Avant de créer une page, répondre à quatre questions : qui la lit, quand, com
 
 Ces règles permettent de brancher plus tard un générateur (Zensical ou équivalent) sans toucher aux pages.
 
-- Toute la documentation vit dans `docs/`, sauf `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md` et `LICENSE` à la racine.
+- Toute la documentation vit dans `docs/`, sauf `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md` et `LICENSE` à la racine. `REPRISE.md` et `MEMORY.md`, notes de travail du peer programming, restent aussi à la racine, hors du futur site.
 - Chaque dossier a un `index.md` qui sert de page d'accueil de section.
 - Un seul titre `#` par page, en première ligne ; aucun saut de niveau de titre.
 - Liens relatifs entre fichiers `.md` de `docs/`, avec l'extension : `[ADR-0003](../adr/0003-rabbitmq-broker.md)`. Jamais de lien de `docs/` vers un fichier hors de `docs/`.
