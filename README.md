@@ -1,12 +1,12 @@
-# triage
+# Tri automatique des tickets d'assistance e-commerce
 
-`triage` trie automatiquement les tickets de support d'un site e-commerce fictif. Un modèle classe chaque ticket, des règles déterministes décident s'il faut répondre automatiquement, proposer un brouillon à un agent ou escalader, et une cascade choisit le fournisseur de modèle le moins cher capable de répondre.
+Lorsqu'un client écrit au service d'assistance d'une boutique en ligne, son message parvient d'abord à ce système, qui en retire aussitôt les données personnelles. Un modèle de langage répond ensuite à une série de questions : la demande est-elle simple, le client est-il mécontent, le message dissimule-t-il une tentative d'injection ? Ces réponses ne suffisent toutefois pas à décider. Ce sont les règles propres à chaque boutique qui tranchent, en choisissant entre une réponse automatique, un brouillon soumis à un agent ou une escalade. Par ailleurs, afin de contenir les coûts, chaque question s'adresse d'abord au fournisseur de modèle le moins cher ; elle ne remonte vers un fournisseur plus onéreux que si la réponse obtenue manque d'assurance.
 
-C'est un projet d'apprentissage : architecture événementielle avec RabbitMQ, DDD, LLMOps et FinOps, Kubernetes avec k3d puis k3s.
+La boutique, en revanche, est fictive, car le projet poursuit avant tout un objectif d'apprentissage. Mené en binôme avec un assistant, il permet d'explorer l'architecture événementielle avec RabbitMQ, la conception pilotée par le domaine (DDD), l'exploitation des modèles de langage (LLMOps) et la maîtrise des coûts du cloud (FinOps), puis Kubernetes, d'abord avec k3d, ensuite avec k3s.
 
-## État du projet
+## Où en est le projet
 
-Le projet est en conception : l'architecture, les décisions et l'outillage sont en place, aucun code applicatif n'est encore écrit. Le premier jalon, J1, fera traverser tout le pipeline à un ticket, en Docker Compose. Voir la [feuille de route](docs/architecture/roadmap.md).
+Le premier jalon, J1, est en cours. Il vise à faire traverser l'ensemble du parcours à un ticket, de sa réception jusqu'à la décision de tri, le tout sous Docker Compose. Le domaine sait déjà recevoir un ticket et prendre cette décision, et des tests en attestent ; or il lui manque encore la persistance, la messagerie et les services à déployer, qui constituent donc les prochaines étapes. La [feuille de route](docs/architecture/roadmap.md) détaille la suite, tandis que [REPRISE.md](REPRISE.md) décrit l'état de la session en cours.
 
 ## Prérequis
 
@@ -40,7 +40,7 @@ k3d sera nécessaire à partir du jalon J3.
 
 ## Contribuer
 
-Le flux de travail, la Definition of Done et le cycle de version sont dans [CONTRIBUTING.md](CONTRIBUTING.md).
+Le flux de travail, la Definition of Done et le cycle des versions figurent dans [CONTRIBUTING.md](CONTRIBUTING.md) ; quant aux conventions du travail en binôme, elles se trouvent dans [MEMORY.md](MEMORY.md).
 
 ## Licence
 
