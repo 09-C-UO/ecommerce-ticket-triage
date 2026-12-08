@@ -30,8 +30,16 @@ def customer_is_vip(answers: tuple[Answer, ...]) -> bool:
 
 def test_the_first_matching_rule_decides() -> None:
     policy = a_policy(
-        a_rule("never_matches", never, TriageDecision.AUTO_REPLY),
-        a_rule("default", always, TriageDecision.DRAFT_FOR_REVIEW),
+        a_rule(
+            name="never_matches",
+            condition=never,
+            triage_decision=TriageDecision.AUTO_REPLY,
+        ),
+        a_rule(
+            name="default",
+            condition=always,
+            triage_decision=TriageDecision.DRAFT_FOR_REVIEW,
+        ),
     )
 
     applied_rule = policy.apply(answers=())
@@ -42,8 +50,14 @@ def test_the_first_matching_rule_decides() -> None:
 
 def test_a_later_matching_rule_never_overrides_an_earlier_one() -> None:
     policy = a_policy(
-        a_rule("escalate_everything", always, TriageDecision.ESCALATE),
-        a_rule("default", always, TriageDecision.AUTO_REPLY),
+        a_rule(
+            name="escalate_everything",
+            condition=always,
+            triage_decision=TriageDecision.ESCALATE,
+        ),
+        a_rule(
+            name="default", condition=always, triage_decision=TriageDecision.AUTO_REPLY
+        ),
     )
 
     applied_rule = policy.apply(answers=())
@@ -52,7 +66,13 @@ def test_a_later_matching_rule_never_overrides_an_earlier_one() -> None:
 
 
 def test_the_applied_rule_carries_the_policy_version() -> None:
-    policy = a_policy(a_rule("default", always, TriageDecision.DRAFT_FOR_REVIEW))
+    policy = a_policy(
+        a_rule(
+            name="default",
+            condition=always,
+            triage_decision=TriageDecision.DRAFT_FOR_REVIEW,
+        )
+    )
 
     applied_rule = policy.apply(answers=())
 
@@ -61,13 +81,23 @@ def test_the_applied_rule_carries_the_policy_version() -> None:
 
 def test_a_condition_reads_the_answers() -> None:
     policy = a_policy(
-        a_rule("vip", customer_is_vip, TriageDecision.ESCALATE),
-        a_rule("default", always, TriageDecision.DRAFT_FOR_REVIEW),
+        a_rule(
+            name="vip",
+            condition=customer_is_vip,
+            triage_decision=TriageDecision.ESCALATE,
+        ),
+        a_rule(
+            name="default",
+            condition=always,
+            triage_decision=TriageDecision.DRAFT_FOR_REVIEW,
+        ),
     )
 
-    vip_decision = policy.apply(answers=(a_predicate_answer("vip", probability=0.9),))
+    vip_decision = policy.apply(
+        answers=(a_predicate_answer(name="vip", probability=0.9),)
+    )
     regular_decision = policy.apply(
-        answers=(a_predicate_answer("vip", probability=0.1),)
+        answers=(a_predicate_answer(name="vip", probability=0.1),)
     )
 
     assert vip_decision.triage_decision is TriageDecision.ESCALATE
@@ -75,7 +105,13 @@ def test_a_condition_reads_the_answers() -> None:
 
 
 def test_a_policy_without_matching_rule_is_rejected() -> None:
-    policy = a_policy(a_rule("never_matches", never, TriageDecision.AUTO_REPLY))
+    policy = a_policy(
+        a_rule(
+            name="never_matches",
+            condition=never,
+            triage_decision=TriageDecision.AUTO_REPLY,
+        )
+    )
 
     with pytest.raises(NoRuleMatched):
         policy.apply(answers=())

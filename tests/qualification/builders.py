@@ -12,7 +12,9 @@ POLICY_VERSION = 7
 DECIDED_AT = datetime(2026, 12, 7, 9, 1, tzinfo=UTC)
 
 
-def a_predicate_answer(name: str = "vip", probability: float = 0.9) -> PredicateAnswer:
+def a_predicate_answer(
+    *, name: str = "vip", probability: float = 0.9
+) -> PredicateAnswer:
     return PredicateAnswer(
         name=name,
         probability=probability,
@@ -22,7 +24,7 @@ def a_predicate_answer(name: str = "vip", probability: float = 0.9) -> Predicate
     )
 
 
-def a_rule(name: str, condition: Condition, triage_decision: TriageDecision) -> Rule:
+def a_rule(*, name: str, condition: Condition, triage_decision: TriageDecision) -> Rule:
     return Rule(name=name, condition=condition, triage_decision=triage_decision)
 
 

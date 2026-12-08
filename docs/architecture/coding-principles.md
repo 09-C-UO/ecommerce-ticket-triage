@@ -9,6 +9,7 @@ Le code doit se lire comme un livre : les noms racontent l'intention, les commen
 - Une classe porte le nom de ce qu'elle fait, pas de son rôle dans l'architecture : `ReceiveTicket`, pas `ReceiveTicketUseCase`, `TicketService` ou `TicketHandler`. Le dossier dit déjà le rôle : `application/use_cases/`.
 - Aucune abréviation : `seconds_before_next_retry`, pas `delay` ; `already_received_ticket`, pas `t`.
 - Les booléens se lisent comme une question : `is_vip`, `has_exceeded_budget`, `can_be_sent_automatically`.
+- Les builders de test n'acceptent que des arguments nommés (`*` en tête de signature) : `a_predicate_answer(name="vip", probability=0.9)` se lit sans ouvrir le builder.
 
 ## Des fonctions qui se lisent de haut en bas
 
