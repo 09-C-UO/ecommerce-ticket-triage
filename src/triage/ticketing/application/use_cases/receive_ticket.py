@@ -35,9 +35,7 @@ class ReceiveTicket:
             ticket = Ticket.receive(
                 ticket_id=self._id_generator.new_ticket_id(),
                 submission=submission,
-                redacted_message=await self._redactor.redact(
-                    submission.original_message
-                ),
+                redaction=await self._redactor.redact(submission.original_message),
                 received_at=self._clock.now(),
             )
             await unit_of_work.tickets.add(ticket)

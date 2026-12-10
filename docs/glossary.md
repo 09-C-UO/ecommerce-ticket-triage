@@ -19,6 +19,7 @@ Chaque terme métier a un seul nom dans le code et un seul sens dans tout le pro
 | Validation | `Review` | Décision d'un agent sur un brouillon, validé ou refusé ; entité du `Ticket` |
 | Réponse | `Reply` | Brouillon rédigé par `reply` pour un ticket ; `ticketing` l'approuve puis l'envoie |
 | Texte masqué | `RedactedMessage`, `subject_redacted`, `body_redacted` | Sujet et corps dont les données personnelles sont remplacées par des marqueurs ; seul texte qui circule entre contextes. Pseudonymisé au sens du RGPD, pas anonymisé : `ticketing` garde la correspondance entre marqueurs et valeurs, et le masquage peut laisser passer une donnée. Il reste une donnée personnelle, soumise à la rétention et à l'effacement |
+| Correspondance du masquage | `Redaction`, `Replacement` | Texte masqué accompagné des valeurs originales que chaque marqueur remplace. `Ticket` la garde pour réinjecter les valeurs dans la réponse ; elle ne sort jamais de `ticketing`, pas même dans un événement de domaine |
 | Échéance | `status_deadline_at` | Date limite pour quitter un état non final ; dépassée, elle escalade le ticket |
 | Incident | `Incident` | Regroupement de tickets similaires sur une fenêtre de temps ; chaque ticket du groupe y est rattaché |
 | Niveau de cascade | `CascadeLevel` | Rang du fournisseur qui a répondu, de 0 à 3 |

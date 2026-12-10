@@ -7,6 +7,7 @@ from triage.ticketing.domain.submission import (
     CustomerMessage,
     IdempotencyKey,
     RedactedMessage,
+    Redaction,
     Replacement,
     Submission,
 )
@@ -26,11 +27,17 @@ def a_submission() -> Submission:
     )
 
 
+def a_redaction() -> Redaction:
+    return Redaction(
+        redacted_message=a_redacted_message(),
+        replacements=(
+            Replacement(placeholder="[EMAIL_1]", original_value="jean@example.com"),
+        ),
+    )
+
+
 def a_redacted_message() -> RedactedMessage:
     return RedactedMessage(
         subject="Commande 42 jamais reçue",
         body="Bonjour, écrivez-moi à [EMAIL_1]",
-        replacements=(
-            Replacement(placeholder="[EMAIL_1]", original_value="jean@example.com"),
-        ),
     )

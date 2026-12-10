@@ -5,6 +5,7 @@ import pytest
 from tests.ticketing.builders import (
     RECEIVED_AT,
     a_redacted_message,
+    a_redaction,
     a_submission,
 )
 from triage.shared_kernel.identifiers import TicketId
@@ -23,7 +24,7 @@ def a_received_ticket() -> Ticket:
     return Ticket.receive(
         ticket_id=TicketId(uuid4()),
         submission=a_submission(),
-        redacted_message=a_redacted_message(),
+        redaction=a_redaction(),
         received_at=RECEIVED_AT,
     )
 
@@ -51,7 +52,7 @@ def test_receiving_a_ticket_records_ticket_received() -> None:
     ticket_id = TicketId(uuid4())
     submission = a_submission()
 
-    ticket = Ticket.receive(ticket_id, submission, a_redacted_message(), RECEIVED_AT)
+    ticket = Ticket.receive(ticket_id, submission, a_redaction(), RECEIVED_AT)
 
     assert ticket.collect_events() == [
         TicketReceived(
@@ -64,13 +65,12 @@ def test_receiving_a_ticket_records_ticket_received() -> None:
     ]
 
 
-def test_ticket_received_carries_only_the_redacted_message() -> None:
+def test_ticket_received_carries_no_original_value() -> None:
     ticket = a_received_ticket()
 
     [ticket_received] = ticket.collect_events()
 
-    assert isinstance(ticket_received, TicketReceived)
-    assert "jean@example.com" not in ticket_received.redacted_message.body
+    assert "jean@example.com" not in repr(ticket_received)
 
 
 def test_collecting_events_empties_the_recorded_events() -> None:

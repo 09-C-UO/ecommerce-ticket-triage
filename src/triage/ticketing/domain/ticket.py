@@ -10,7 +10,7 @@ from triage.ticketing.domain.events import (
 )
 from triage.ticketing.domain.submission import (
     IdempotencyKey,
-    RedactedMessage,
+    Redaction,
     Submission,
 )
 from triage.ticketing.domain.ticket_status import TicketStatus
@@ -22,12 +22,12 @@ class Ticket:
         self,
         ticket_id: TicketId,
         submission: Submission,
-        redacted_message: RedactedMessage,
+        redaction: Redaction,
         received_at: datetime,
     ) -> None:
         self._id = ticket_id
         self._submission = submission
-        self._redacted_message = redacted_message
+        self._redaction = redaction
         self._received_at = received_at
         self._status = TicketStatus.RECEIVED
         self._version = 1
@@ -38,16 +38,16 @@ class Ticket:
         cls,
         ticket_id: TicketId,
         submission: Submission,
-        redacted_message: RedactedMessage,
+        redaction: Redaction,
         received_at: datetime,
     ) -> Self:
-        ticket = cls(ticket_id, submission, redacted_message, received_at)
+        ticket = cls(ticket_id, submission, redaction, received_at)
         ticket._record_event(
             TicketReceived(
                 ticket_id=ticket_id,
                 tenant_id=submission.tenant_id,
                 channel=submission.channel,
-                redacted_message=redacted_message,
+                redacted_message=redaction.redacted_message,
                 received_at=received_at,
             )
         )

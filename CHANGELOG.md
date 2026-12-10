@@ -43,3 +43,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - Critère de sortie de J1 : un ticket reçu revient dans `ticketing` à l'état `QUALIFIED`.
 - L'outbox minimale et `outbox-relay` passent de J2 à J1.
 - Le champ `action` de `qualification.decided` devient `triage_decision`, terme du glossaire pour le traitement choisi : réponse automatique, brouillon à valider ou escalade.
+
+### Fixed
+
+- `TicketReceived` ne porte plus les valeurs originales du masquage, conformément à l'ADR 0012 : le masqueur renvoie une `Redaction` (texte masqué et remplacements), que `Ticket` garde, et l'événement ne reçoit que le texte masqué.

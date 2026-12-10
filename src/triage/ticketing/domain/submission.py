@@ -30,6 +30,13 @@ class Replacement:
 class RedactedMessage:
     subject: str
     body: str
+
+
+@dataclass(frozen=True, slots=True)
+class Redaction:
+    """The redacted message, and the original values that never leave ticketing."""
+
+    redacted_message: RedactedMessage
     replacements: tuple[Replacement, ...]
 
 

@@ -36,7 +36,9 @@ Fait :
 
 ## Prochaine étape : pièce 4, `contracts/`
 
-Enveloppe commune, `ticket.received` et `qualification.decided` en version 1, d'après `docs/event-catalog.md`, puis les traducteurs du domaine vers les contrats. Régler d'abord la fuite de données personnelles ci-dessous.
+Enveloppe commune, `ticket.received` et `qualification.decided` en version 1, d'après `docs/event-catalog.md`, puis les traducteurs du domaine vers les contrats.
+
+Fait en préalable : la fuite de l'ADR 0012 est fermée. Le masqueur renvoie une `Redaction` (texte masqué et remplacements) ; `Ticket` la garde et `TicketReceived` ne reçoit que le `RedactedMessage`, sans valeur originale.
 
 ## Pièces suivantes de J1
 
@@ -46,7 +48,6 @@ Enveloppe commune, `ticket.received` et `qualification.decided` en version 1, d'
 
 ## Points ouverts
 
-- **Fuite de données personnelles (ADR 0012), à régler avant la pièce 4** : `TicketReceived.redacted_message` porte `replacements[].original_value`, en clair. Choisir entre retirer `replacements` de l'événement et les filtrer dans le traducteur vers `contracts`.
 - **`max_level_used`** : à calculer depuis `answers` dans le traducteur vers `contracts` (pièce 4). `max()` d'un tuple vide lève : décider la valeur sans réponse.
 - **`ScoreQuestion`** : pas encore de question `score` dans le questionnaire, donc pas de type ; à ajouter avec la première.
 - **Appel au modèle dans la transaction** : `QualifyTicket` garde la connexion Postgres pendant l'appel au fournisseur. Sans gravité avec le simulé ; à régler en J4 avec `start()` et `decide()` dans deux transactions.

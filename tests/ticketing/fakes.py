@@ -8,7 +8,7 @@ from triage.ticketing.domain.events import TicketEvent
 from triage.ticketing.domain.submission import (
     CustomerMessage,
     IdempotencyKey,
-    RedactedMessage,
+    Redaction,
 )
 from triage.ticketing.domain.ticket import Ticket
 
@@ -57,11 +57,11 @@ class InMemoryTicketingUnitOfWork:
 
 
 class StubRedactor:
-    def __init__(self, redacted_message: RedactedMessage) -> None:
-        self._redacted_message = redacted_message
+    def __init__(self, redaction: Redaction) -> None:
+        self._redaction = redaction
 
-    async def redact(self, original_message: CustomerMessage) -> RedactedMessage:  # noqa: ARG002
-        return self._redacted_message
+    async def redact(self, original_message: CustomerMessage) -> Redaction:  # noqa: ARG002
+        return self._redaction
 
 
 class UniqueIdGenerator:

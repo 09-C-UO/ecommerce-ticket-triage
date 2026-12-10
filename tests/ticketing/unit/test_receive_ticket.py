@@ -1,6 +1,11 @@
 import pytest
 
-from tests.ticketing.builders import RECEIVED_AT, a_redacted_message, a_submission
+from tests.ticketing.builders import (
+    RECEIVED_AT,
+    a_redacted_message,
+    a_redaction,
+    a_submission,
+)
 from tests.ticketing.fakes import (
     FixedClock,
     InMemoryTicketingUnitOfWork,
@@ -16,7 +21,7 @@ pytestmark = pytest.mark.anyio
 def receive_ticket_with(unit_of_work: InMemoryTicketingUnitOfWork) -> ReceiveTicket:
     return ReceiveTicket(
         unit_of_work=unit_of_work,
-        redactor=StubRedactor(a_redacted_message()),
+        redactor=StubRedactor(a_redaction()),
         id_generator=UniqueIdGenerator(),
         clock=FixedClock(RECEIVED_AT),
     )

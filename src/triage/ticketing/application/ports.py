@@ -6,7 +6,7 @@ from triage.shared_kernel.identifiers import TenantId, TicketId
 from triage.ticketing.domain.submission import (
     CustomerMessage,
     IdempotencyKey,
-    RedactedMessage,
+    Redaction,
 )
 from triage.ticketing.domain.ticket import Ticket
 
@@ -50,7 +50,7 @@ class TicketingUnitOfWork(Protocol):
 class PersonalDataRedactor(Protocol):
     """Replaces personal data with placeholders (ADR 0012)."""
 
-    async def redact(self, original_message: CustomerMessage) -> RedactedMessage: ...
+    async def redact(self, original_message: CustomerMessage) -> Redaction: ...
 
 
 class IdGenerator(Protocol):

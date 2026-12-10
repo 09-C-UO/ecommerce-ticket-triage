@@ -4,6 +4,7 @@ from collections.abc import Callable
 from triage.ticketing.domain.submission import (
     CustomerMessage,
     RedactedMessage,
+    Redaction,
     Replacement,
 )
 
@@ -16,16 +17,18 @@ PERSONAL_DATA_PATTERNS = (
 
 
 class RegexPersonalDataRedactor:
-    async def redact(self, original_message: CustomerMessage) -> RedactedMessage:
-        redaction = _Redaction()
-        return RedactedMessage(
-            subject=redaction.mask(original_message.subject),
-            body=redaction.mask(original_message.body),
-            replacements=redaction.replacements(),
+    async def redact(self, original_message: CustomerMessage) -> Redaction:
+        masker = _Masker()
+        return Redaction(
+            redacted_message=RedactedMessage(
+                subject=masker.mask(original_message.subject),
+                body=masker.mask(original_message.body),
+            ),
+            replacements=masker.replacements(),
         )
 
 
-class _Redaction:
+class _Masker:
     """Gives the same placeholder to the same value, in subject and body."""
 
     def __init__(self) -> None:

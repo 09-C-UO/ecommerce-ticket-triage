@@ -1,16 +1,20 @@
 import pytest
 
-from triage.ticketing.domain.submission import CustomerMessage, Replacement
+from triage.ticketing.domain.submission import (
+    CustomerMessage,
+    RedactedMessage,
+    Replacement,
+)
 from triage.ticketing.infrastructure.regex_redactor import RegexPersonalDataRedactor
 
 pytestmark = pytest.mark.anyio
 
 
 async def redact_body(body: str) -> str:
-    redacted_message = await RegexPersonalDataRedactor().redact(
+    redaction = await RegexPersonalDataRedactor().redact(
         CustomerMessage(subject="Commande 42", body=body)
     )
-    return redacted_message.body
+    return redaction.redacted_message.body
 
 
 @pytest.mark.parametrize(
@@ -35,16 +39,18 @@ async def test_a_text_without_personal_data_is_unchanged() -> None:
 
 
 async def test_the_same_value_keeps_the_same_placeholder_in_subject_and_body() -> None:
-    redacted_message = await RegexPersonalDataRedactor().redact(
+    redaction = await RegexPersonalDataRedactor().redact(
         CustomerMessage(
             subject="Contact jean@example.com",
             body="Réponse à jean@example.com, copie à marie@example.com",
         )
     )
 
-    assert redacted_message.subject == "Contact [EMAIL_1]"
-    assert redacted_message.body == "Réponse à [EMAIL_1], copie à [EMAIL_2]"
-    assert redacted_message.replacements == (
+    assert redaction.redacted_message == RedactedMessage(
+        subject="Contact [EMAIL_1]",
+        body="Réponse à [EMAIL_1], copie à [EMAIL_2]",
+    )
+    assert redaction.replacements == (
         Replacement(placeholder="[EMAIL_1]", original_value="jean@example.com"),
         Replacement(placeholder="[EMAIL_2]", original_value="marie@example.com"),
     )
