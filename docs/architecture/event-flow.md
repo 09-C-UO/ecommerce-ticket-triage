@@ -71,6 +71,6 @@ Lecture : un ticket part de `RECEIVED` et finit toujours en `RESPONDED` ; tous l
 - `REPLY_APPROVED` : la réponse est prête. `ReplyApproved` part par l'outbox de `ticketing` sur la clé privée `ticketing.internal.reply_approved` ; `ticketing-worker` le consomme, réinjecte les valeurs masquées et envoie la réponse.
 - `RESPONDED` : état final, la réponse est envoyée.
 
-Les états `RECEIVED`, `QUALIFIED`, `AWAITING_REVIEW` et `DRAFT_REJECTED` ont une échéance surveillée par le watchdog ([ADR 0015](../adr/0015-watchdog-for-stuck-tickets.md)). Un envoi en échec en `REPLY_APPROVED` suit les retries par paliers, puis finit dans la DLQ de `ticketing-worker`, avec une alerte pour l'administrateur. Un événement qui arrive sur un ticket déjà passé à un état ultérieur, comme un `qualification.decided` tardif sur un ticket escaladé, est ignoré.
+Les états `RECEIVED`, `QUALIFIED`, `AWAITING_REVIEW` et `DRAFT_REJECTED` ont une échéance surveillée par le watchdog ([ADR 0015](../adr/0015-watchdog-for-stuck-tickets.md)). Un envoi en échec en `REPLY_APPROVED` suit les retries par paliers, puis finit dans la DLQ de `ticketing-worker`, avec une alerte pour l'administrateur. Un événement qui arrive sur un ticket déjà passé à un état ultérieur ne change plus son statut. Un `qualification.decided` tardif sur un ticket escaladé est tout de même gardé sur le ticket pour l'agent ([ADR 0021](../adr/0021-keep-late-qualification-on-ticket.md)), et compté comme retard ([ADR 0022](../adr/0022-tell-late-qualification-from-duplicate.md)).
 
 *Dernière revue : 2026-12-06*

@@ -30,6 +30,8 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - Cas d'usage `QualifyTicket` : la politique active du tenant décide à partir des réponses du modèle ; un ticket déjà qualifié n'est pas requalifié, un tenant sans politique active lève `TenantHasNoActivePolicy`. Ports `QualificationUnitOfWork`, `QualificationRepository`, `PolicyRepository`, `DecisionProvider` et `Clock`, avec leurs fakes en mémoire.
 - `Questionnaire` : les questions posées au modèle, dont les noms sont uniques tous types confondus (`QuestionNameIsNotUnique`) ; questionnaire fixe `FIXED_QUESTIONNAIRE` pour J1.
 - `SimulatedDecisionProvider`, fournisseur sûr de lui et gratuit qui remplace `decision-gateway` en J1.
+- ADR 0021 : une qualification arrivée après l'escalade est gardée sur le ticket pour l'agent, sans changer son statut ; il remplace l'ADR 0015.
+- ADR 0022 : `Ticket.record_qualification` distinguera une qualification tardive d'un doublon par une union de résultats nommés, et le retard sera compté dans `late_qualifications_total`.
 - Coût d'une qualification (`UsdAmount`) : renvoyé par le fournisseur, gardé par `Qualification` et porté par `QualificationDecided` ; colonne `cost_usd` dans la table `qualifications`.
 
 ### Changed

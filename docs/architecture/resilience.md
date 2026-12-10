@@ -49,7 +49,7 @@ Au sein d'un appel HTTP (fournisseur LLM, ERP), un retry court avec backoff expo
 En chorégraphie, personne ne voit un ticket dont l'événement est parti en DLQ. Le watchdog de `ticketing-worker` donne une échéance à chaque état non final du ticket ; la policy `WhenDeadlineIsMissedEscalateTicket` escalade le ticket quand elle est dépassée ([ADR 0015](../adr/0015-watchdog-for-stuck-tickets.md)).
 
 - Plusieurs réplicas se partagent les tickets en retard avec `SELECT … FOR UPDATE SKIP LOCKED`.
-- Un événement qui arrive après l'escalade est ignoré par la machine à états du ticket.
+- Un événement qui arrive après l'escalade ne change plus le statut du ticket. Une qualification tardive est gardée pour l'agent et comptée dans `late_qualifications_total` ([ADR 0021](../adr/0021-keep-late-qualification-on-ticket.md), [ADR 0022](../adr/0022-tell-late-qualification-from-duplicate.md)).
 - Les durées d'échéance par état sont fixées en J2.
 
 ## Chaos testing

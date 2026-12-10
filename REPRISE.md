@@ -50,6 +50,7 @@ Enveloppe commune, `ticket.received` et `qualification.decided` en version 1, d'
 - **`max_level_used`** : à calculer depuis `answers` dans le traducteur vers `contracts` (pièce 4). `max()` d'un tuple vide lève : décider la valeur sans réponse.
 - **`ScoreQuestion`** : pas encore de question `score` dans le questionnaire, donc pas de type ; à ajouter avec la première.
 - **Appel au modèle dans la transaction** : `QualifyTicket` garde la connexion Postgres pendant l'appel au fournisseur. Sans gravité avec le simulé ; à régler en J4 avec `start()` et `decide()` dans deux transactions.
+- **ADR 0021 et 0022, à coder avec `RecordQualification`** : `Ticket` garde la qualification reçue (colonne `qualification`), et `record_qualification` renvoie `QualificationRecorded | QualificationArrivedTooLate | DuplicateQualification` au lieu du `return` silencieux actuel ; `ticketing-worker` logue le retard et incrémente `late_qualifications_total`.
 - **Réponse absente lue par une condition** : l'erreur de simpleeval remonte telle quelle en J1. Une exception nommée viendra quand la politique déclarera ses questions (J4).
 - **Texte masqué de `Qualification` en base** : la table `qualifications` de `data-model.md` n'a ni `subject` ni `body`, alors qu'en J4 `start()` et `decide()` seront dans deux transactions. À régler à la pièce 5.
 - **Reconstitution des agrégats** : comment un repository recharge un `Ticket` ou une `Qualification` sans repasser par la factory. À la pièce 5, avec un ADR si besoin.

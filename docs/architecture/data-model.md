@@ -6,7 +6,7 @@ Une seule instance Postgres 16 avec l'extension pgvector, un schéma par bounded
 
 | Schéma | Table | Agrégat ou rôle | Colonnes clés |
 | --- | --- | --- | --- |
-| `ticketing` | `tickets` | `Ticket` | `id`, `tenant_id`, `channel`, `subject`, `subject_redacted`, `body`, `body_redacted`, `status`, `status_deadline_at`, `draft_rejection_count`, `incident_id`, `final_reply`, `sent_at`, `send_idempotency_key`, `version`, `idempotency_key` (unique par tenant), `received_at` |
+| `ticketing` | `tickets` | `Ticket` | `id`, `tenant_id`, `channel`, `subject`, `subject_redacted`, `body`, `body_redacted`, `status`, `qualification` (JSONB : réponses, décision de tri, règle, version de la politique), `status_deadline_at`, `draft_rejection_count`, `incident_id`, `final_reply`, `sent_at`, `send_idempotency_key`, `version`, `idempotency_key` (unique par tenant), `received_at` |
 | `ticketing` | `reviews` | Entité de `Ticket` | `ticket_id`, `draft_number`, `agent_id`, `outcome` (`approved`, `rejected`), `reason`, `edited_draft`, `reviewed_at` |
 | `ticketing` | `redactions` | Entité de `Ticket` | `ticket_id`, `placeholder`, `original_value` |
 | `ticketing` | `feedback` | Corrections des agents | `ticket_id`, `question_name`, `predicted`, `corrected`, `agent_id` |

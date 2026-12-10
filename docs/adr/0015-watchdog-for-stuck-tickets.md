@@ -1,6 +1,6 @@
 # 0015. Détecter les tickets bloqués avec un watchdog unique dans `ticketing`
 
-- Statut : Accepté
+- Statut : Remplacé par ADR-0021
 - Date : 2026-12-06
 
 ## Contexte et problème
@@ -48,4 +48,4 @@ L'état `REPLY_APPROVED` n'a pas d'échéance : la réponse est déjà décidée
 - [Résilience](../architecture/resilience.md)
 - [Event Storming](../architecture/event-storming.md)
 - Remplace : —
-- Remplacé par : —
+- Remplacé par : [ADR 0021](0021-keep-late-qualification-on-ticket.md)
