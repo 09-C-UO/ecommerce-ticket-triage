@@ -22,6 +22,8 @@ Chaque terme métier a un seul nom dans le code et un seul sens dans tout le pro
 | Échéance | `status_deadline_at` | Date limite pour quitter un état non final ; dépassée, elle escalade le ticket |
 | Incident | `Incident` | Regroupement de tickets similaires sur une fenêtre de temps ; chaque ticket du groupe y est rattaché |
 | Niveau de cascade | `CascadeLevel` | Rang du fournisseur qui a répondu, de 0 à 3 |
+| Questionnaire | `Questionnaire` | Questions posées au modèle sur un ticket (`PredicateQuestion`, `ChoiceQuestion`) ; deux questions ne partagent jamais un nom, puisqu'une règle lit une réponse par son seul nom |
+| Coût d'une qualification | `cost` (`UsdAmount`) | Somme en dollars des appels de modèles faits pour qualifier un ticket, renvoyée par le fournisseur |
 | Budget | `Budget` | Plafond de dépense d'un tenant pour une étape et un mois |
 | Tenant | `TenantId` | Site e-commerce client du service ; toutes ses données sont cloisonnées |
 

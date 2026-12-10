@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from decimal import Decimal
 from uuid import uuid4
 
 from triage.qualification.domain.answers import (
@@ -11,6 +12,7 @@ from triage.qualification.domain.policy import AppliedRule, Condition, Policy, R
 from triage.qualification.domain.qualification import Qualification
 from triage.qualification.domain.redacted_message import RedactedMessage
 from triage.qualification.domain.triage_decision import TriageDecision
+from triage.qualification.domain.usd_amount import UsdAmount
 from triage.shared_kernel.identifiers import TenantId, TicketId
 
 POLICY_VERSION = 7
@@ -49,6 +51,10 @@ def a_score_answer(*, name: str = "urgency", score: float = 0.5) -> ScoreAnswer:
         level=CascadeLevel(1),
         provider="simulated",
     )
+
+
+def a_cost() -> UsdAmount:
+    return UsdAmount(Decimal("0.0042"))
 
 
 def a_rule(*, name: str, condition: Condition, triage_decision: TriageDecision) -> Rule:

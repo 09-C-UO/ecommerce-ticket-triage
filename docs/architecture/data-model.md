@@ -11,7 +11,7 @@ Une seule instance Postgres 16 avec l'extension pgvector, un schéma par bounded
 | `ticketing` | `redactions` | Entité de `Ticket` | `ticket_id`, `placeholder`, `original_value` |
 | `ticketing` | `feedback` | Corrections des agents | `ticket_id`, `question_name`, `predicted`, `corrected`, `agent_id` |
 | `ticketing` | `tenants` | Module générique | `id`, `name`, `api_key_hash`, `tier` |
-| `qualification` | `qualifications` | `Qualification` | `ticket_id`, `answers` (JSONB), `max_level_used`, `triage_decision`, `rule_name`, `policy_version`, `version`, `decided_at` |
+| `qualification` | `qualifications` | `Qualification` | `ticket_id`, `answers` (JSONB), `max_level_used`, `cost_usd`, `triage_decision`, `rule_name`, `policy_version`, `version`, `decided_at` |
 | `qualification` | `policies` | `Policy` | `tenant_id`, `version`, `rules` (YAML), `is_active` |
 | `reply` | `replies` | `Reply` | `ticket_id`, `draft_number`, `draft_redacted`, `rejection_reason`, `status`, `version` |
 | `incident` | `incidents` | `Incident` | `id`, `tenant_id`, `centroid` (vector), `ticket_ids`, `window_start`, `status` |

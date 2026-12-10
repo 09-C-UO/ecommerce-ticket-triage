@@ -52,6 +52,10 @@ Le niveau 3 ne sert pas à classer : il est réservé à `responder`. L'étape `
 
 Le routage, les budgets et la protection des fournisseurs sont décrits dans [passerelle LLM](model-gateway.md).
 
+Le port `DecisionProvider` de `qualification` renvoie les réponses et le coût des appels, que la qualification garde et que `qualification.decided` publie. Tant que `decision-gateway` n'existe pas, `SimulatedDecisionProvider` le remplace : il répond sûr de lui, sans frais, chaque prédicat faux et chaque choix au premier de sa liste, si bien que la règle par défaut décide.
+
+Jusqu'à J4, chaque tenant reçoit le même questionnaire fixe, `FIXED_QUESTIONNAIRE`, qui reprend les questions de la politique d'exemple ci-dessous. En J4, chaque politique déclarera les questions que ses règles lisent ([ADR 0020](../adr/0020-expose-answer-confidence-to-rules.md)).
+
 ## Moteur de règles
 
 Les politiques sont stockées par tenant et versionnées. Chaque décision enregistre la règle et la version appliquées. Le choix de YAML et de simpleeval est tracé dans l'[ADR 0006](../adr/0006-yaml-rules-with-simpleeval.md), les noms exposés aux expressions dans l'[ADR 0020](../adr/0020-expose-answer-confidence-to-rules.md).

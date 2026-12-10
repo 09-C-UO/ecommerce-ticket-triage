@@ -4,6 +4,7 @@ import pytest
 
 from tests.qualification.builders import (
     DECIDED_AT,
+    a_cost,
     a_predicate_answer,
     a_redacted_message,
     a_started_qualification,
@@ -18,7 +19,9 @@ from triage.shared_kernel.identifiers import TenantId, TicketId
 
 def a_decided_qualification() -> Qualification:
     qualification = a_started_qualification()
-    qualification.decide((a_predicate_answer(),), an_applied_rule(), DECIDED_AT)
+    qualification.decide(
+        (a_predicate_answer(),), a_cost(), an_applied_rule(), DECIDED_AT
+    )
     qualification.collect_events()
     return qualification
 
@@ -44,7 +47,9 @@ def test_starting_a_qualification_records_no_event() -> None:
 def test_deciding_moves_the_qualification_to_decided() -> None:
     qualification = a_started_qualification()
 
-    qualification.decide((a_predicate_answer(),), an_applied_rule(), DECIDED_AT)
+    qualification.decide(
+        (a_predicate_answer(),), a_cost(), an_applied_rule(), DECIDED_AT
+    )
 
     assert qualification.status is QualificationStatus.DECIDED
 
@@ -52,7 +57,9 @@ def test_deciding_moves_the_qualification_to_decided() -> None:
 def test_deciding_increments_the_version() -> None:
     qualification = a_started_qualification()
 
-    qualification.decide((a_predicate_answer(),), an_applied_rule(), DECIDED_AT)
+    qualification.decide(
+        (a_predicate_answer(),), a_cost(), an_applied_rule(), DECIDED_AT
+    )
 
     assert qualification.version == 2
 
@@ -62,7 +69,9 @@ def test_deciding_records_qualification_decided() -> None:
     tenant_id = TenantId(uuid4())
     qualification = Qualification.start(ticket_id, tenant_id, a_redacted_message())
 
-    qualification.decide((a_predicate_answer(),), an_applied_rule(), DECIDED_AT)
+    qualification.decide(
+        (a_predicate_answer(),), a_cost(), an_applied_rule(), DECIDED_AT
+    )
 
     assert qualification.collect_events() == [
         QualificationDecided(
@@ -70,6 +79,7 @@ def test_deciding_records_qualification_decided() -> None:
             tenant_id=tenant_id,
             redacted_message=a_redacted_message(),
             answers=(a_predicate_answer(),),
+            cost=a_cost(),
             applied_rule=an_applied_rule(),
             decided_at=DECIDED_AT,
         )
@@ -78,7 +88,9 @@ def test_deciding_records_qualification_decided() -> None:
 
 def test_collecting_events_empties_the_recorded_events() -> None:
     qualification = a_started_qualification()
-    qualification.decide((a_predicate_answer(),), an_applied_rule(), DECIDED_AT)
+    qualification.decide(
+        (a_predicate_answer(),), a_cost(), an_applied_rule(), DECIDED_AT
+    )
 
     qualification.collect_events()
 
@@ -89,7 +101,9 @@ def test_a_decided_qualification_cannot_be_decided_again() -> None:
     qualification = a_decided_qualification()
 
     with pytest.raises(QualificationAlreadyDecided):
-        qualification.decide((a_predicate_answer(),), an_applied_rule(), DECIDED_AT)
+        qualification.decide(
+            (a_predicate_answer(),), a_cost(), an_applied_rule(), DECIDED_AT
+        )
 
     assert qualification.version == 2
     assert qualification.collect_events() == []

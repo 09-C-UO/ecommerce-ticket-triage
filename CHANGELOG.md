@@ -27,6 +27,10 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - Agrégat `Qualification` du contexte `qualification` : `Qualification.start()` puis `decide()`, qui enregistre l'événement de domaine `QualificationDecided` avec le texte masqué, les réponses et la règle appliquée ; une qualification décidée ne peut pas l'être une seconde fois (`QualificationAlreadyDecided`).
 - Compilation d'une politique YAML (`compile_policy`) avec simpleeval : quatre noms exposés (`predicate`, `choice`, `score`, `confidence`), aucune fonction ; syntaxe, noms, schéma et règle par défaut vérifiés au chargement.
 - ADR 0020 : la confiance des réponses est exposée aux règles ; il remplace l'ADR 0006.
+- Cas d'usage `QualifyTicket` : la politique active du tenant décide à partir des réponses du modèle ; un ticket déjà qualifié n'est pas requalifié, un tenant sans politique active lève `TenantHasNoActivePolicy`. Ports `QualificationUnitOfWork`, `QualificationRepository`, `PolicyRepository`, `DecisionProvider` et `Clock`, avec leurs fakes en mémoire.
+- `Questionnaire` : les questions posées au modèle, dont les noms sont uniques tous types confondus (`QuestionNameIsNotUnique`) ; questionnaire fixe `FIXED_QUESTIONNAIRE` pour J1.
+- `SimulatedDecisionProvider`, fournisseur sûr de lui et gratuit qui remplace `decision-gateway` en J1.
+- Coût d'une qualification (`UsdAmount`) : renvoyé par le fournisseur, gardé par `Qualification` et porté par `QualificationDecided` ; colonne `cost_usd` dans la table `qualifications`.
 
 ### Changed
 

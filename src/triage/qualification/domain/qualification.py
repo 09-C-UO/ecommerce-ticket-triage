@@ -7,6 +7,7 @@ from triage.qualification.domain.events import QualificationDecided
 from triage.qualification.domain.policy import AppliedRule
 from triage.qualification.domain.qualification_status import QualificationStatus
 from triage.qualification.domain.redacted_message import RedactedMessage
+from triage.qualification.domain.usd_amount import UsdAmount
 from triage.shared_kernel.identifiers import TenantId, TicketId
 
 
@@ -21,6 +22,7 @@ class Qualification:
         self._tenant_id = tenant_id
         self._redacted_message = redacted_message
         self._answers: tuple[Answer, ...] = ()
+        self._cost: UsdAmount | None = None
         self._applied_rule: AppliedRule | None = None
         self._decided_at: datetime | None = None
         self._status = QualificationStatus.STARTED
@@ -56,11 +58,13 @@ class Qualification:
     def decide(
         self,
         answers: tuple[Answer, ...],
+        cost: UsdAmount,
         applied_rule: AppliedRule,
         decided_at: datetime,
     ) -> None:
         self._ensure_qualification_is_not_decided_yet()
         self._answers = answers
+        self._cost = cost
         self._applied_rule = applied_rule
         self._decided_at = decided_at
         self._transition_to(QualificationStatus.DECIDED)
@@ -70,6 +74,7 @@ class Qualification:
                 tenant_id=self._tenant_id,
                 redacted_message=self._redacted_message,
                 answers=answers,
+                cost=cost,
                 applied_rule=applied_rule,
                 decided_at=decided_at,
             )

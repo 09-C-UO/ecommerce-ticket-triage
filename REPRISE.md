@@ -21,7 +21,7 @@ Avant toute proposition, lire :
 - Le remote passe par un alias SSH défini dans `~/.ssh/config` : le recréer sur un nouveau poste. Commits et tags signés en SSH (`commit.gpgsign true`), identité locale au dépôt.
 - `scratch/` est un bac à sable personnel, ignoré par Git.
 
-## État : jalon J1, pièce 3 en cours
+## État : jalon J1, pièce 3 terminée
 
 Critère de sortie de J1 : un ticket reçu revient dans `ticketing` à l'état `QUALIFIED`.
 
@@ -31,22 +31,15 @@ Fait :
 - Pièce 3, contexte `qualification` :
   - étape 1 : réponses typées et `Policy.apply` ;
   - étape 2 : agrégat `Qualification` (`start`, puis `decide`), événement `QualificationDecided` ;
-  - étape 3 : `compile_policy` dans `qualification/infrastructure/yaml_policy.py`, YAML et simpleeval, ADR 0020.
+  - étape 3 : `compile_policy` dans `qualification/infrastructure/yaml_policy.py`, YAML et simpleeval, ADR 0020 ;
+  - étape 4 : cas d'usage `QualifyTicket`, ports et fakes, `Questionnaire` aux noms uniques, `FIXED_QUESTIONNAIRE` et `SimulatedDecisionProvider` dans `infrastructure`. Le fournisseur renvoie le coût (`UsdAmount`), porté par `QualificationDecided` et la colonne `cost_usd`.
 
-## Prochaine étape : pièce 3, étape 4
+## Prochaine étape : pièce 4, `contracts/`
 
-Cas d'usage `QualifyTicket` dans `qualification/application/use_cases/` :
-
-- Ports : `QualificationUnitOfWork`, `QualificationRepository`, `PolicyRepository`, `DecisionProvider`, `Clock`.
-- `DecisionProvider` simulé dans `infrastructure`, fakes en mémoire, tests.
-- Une seule qualification par ticket.
-- Le cas d'usage charge la politique active du tenant du ticket : l'agrégat ne peut pas le vérifier, car `AppliedRule` ne porte pas de `tenant_id`.
-- La requête de questions garantit l'unicité des noms de question, tous types confondus (ADR 0020).
-- Trancher `cost_usd` : le `DecisionProvider` renvoie-t-il le coût ?
+Enveloppe commune, `ticket.received` et `qualification.decided` en version 1, d'après `docs/event-catalog.md`, puis les traducteurs du domaine vers les contrats. Régler d'abord la fuite de données personnelles ci-dessous.
 
 ## Pièces suivantes de J1
 
-- Pièce 4, `contracts/` : enveloppe commune, `ticket.received` et `qualification.decided` en version 1, d'après `docs/event-catalog.md`.
 - Pièce 5, persistance : SQLAlchemy async, Alembic avec un dossier de versions par contexte, `outbox` et `processed_events`.
 - Pièce 6, plomberie : `platform/messaging` (aio-pika, topologie de l'exchange `tickets`), `platform/outbox`, `outbox-relay`.
 - Pièce 7, déployables : `ingest-api`, `qualification-worker` et `ticketing-worker`, puis le test de bout en bout du critère de sortie.
@@ -55,6 +48,8 @@ Cas d'usage `QualifyTicket` dans `qualification/application/use_cases/` :
 
 - **Fuite de données personnelles (ADR 0012), à régler avant la pièce 4** : `TicketReceived.redacted_message` porte `replacements[].original_value`, en clair. Choisir entre retirer `replacements` de l'événement et les filtrer dans le traducteur vers `contracts`.
 - **`max_level_used`** : à calculer depuis `answers` dans le traducteur vers `contracts` (pièce 4). `max()` d'un tuple vide lève : décider la valeur sans réponse.
+- **`ScoreQuestion`** : pas encore de question `score` dans le questionnaire, donc pas de type ; à ajouter avec la première.
+- **Appel au modèle dans la transaction** : `QualifyTicket` garde la connexion Postgres pendant l'appel au fournisseur. Sans gravité avec le simulé ; à régler en J4 avec `start()` et `decide()` dans deux transactions.
 - **Réponse absente lue par une condition** : l'erreur de simpleeval remonte telle quelle en J1. Une exception nommée viendra quand la politique déclarera ses questions (J4).
 - **Texte masqué de `Qualification` en base** : la table `qualifications` de `data-model.md` n'a ni `subject` ni `body`, alors qu'en J4 `start()` et `decide()` seront dans deux transactions. À régler à la pièce 5.
 - **Reconstitution des agrégats** : comment un repository recharge un `Ticket` ou une `Qualification` sans repasser par la factory. À la pièce 5, avec un ADR si besoin.
